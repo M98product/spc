@@ -1,89 +1,83 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Owlysium — Les perpétuels pour ceux qui ont une conviction</title>
-<meta name="description" content="Long ou short sur les perpétuels crypto. 1 % de frais à l’ouverture, rien ensuite. Connectez votre wallet et tradez sur les prix du marché réel.">
+<title>Owlysium — Perpetuals for people with a conviction</title>
+<meta name="description" content="Go long or short on crypto perpetuals. A 1% fee when you open, nothing after. Connect your wallet and trade on live market prices.">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="monument" aria-hidden="true"><img src="art/temple.webp" alt="" width="1512" height="1017"></div>
+
 <header class="bar">
-  <a class="brand" href="index.html"><img src="brand/owlysium-mark.svg" alt="" width="30" height="30">Owlysium</a>
-  <nav aria-label="Principal">
+  <a class="brand" href="index.html"><img src="brand/owlysium-mark-light.svg" alt="" width="30" height="30">Owlysium</a>
+  <nav aria-label="Main">
     <a href="trade.html">Terminal</a>
-    <a href="#frais">Frais</a>
-    <a href="#marche">Comment ça marche</a>
+    <a href="#fees">Fees</a>
+    <a href="#how">How it works</a>
   </nav>
   <span class="sp"></span>
-  <span class="feed down" id="feed"><i></i><span>Connexion au flux…</span></span>
-  <a class="pill" href="trade.html">Ouvrir le terminal</a>
+  <span class="feed down" id="feed"><i></i><span>Connecting to feed…</span></span>
+  <a class="pill" href="trade.html">Open the terminal</a>
 </header>
 
 <main>
 <section class="hero" id="hero">
-  <div class="sun3d" aria-hidden="true">
-    <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
-    <svg viewBox="0 0 400 400"><g id="rays" stroke="#17202E" stroke-opacity=".3" stroke-width=".9"></g></svg>
-    <div class="disc"></div><div class="glint"></div>
-  </div>
-  <div class="feather" style="--x:46vw;--y:8vh;--w:clamp(60px,7vw,108px);--r:-28deg;--f:70;--t:150;--k:1;--d:.9s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
-  <div class="feather far" style="--x:86vw;--y:52vh;--w:clamp(44px,5vw,78px);--r:34deg;--f:120;--t:-220;--k:1.6;--d:1.2s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
-  <div class="feather far" style="--x:72vw;--y:70vh;--w:clamp(36px,4vw,60px);--r:-64deg;--f:46;--t:120;--k:.6;--d:1.5s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
-  <div class="feather far" style="--x:62vw;--y:30vh;--w:clamp(26px,2.6vw,40px);--r:58deg;--f:170;--t:300;--k:2.2;--d:1.7s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
-  <div class="feather far" style="--x:93vw;--y:80vh;--w:clamp(22px,2.2vw,34px);--r:-12deg;--f:210;--t:-340;--k:2.8;--d:1.9s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fth" viewBox="0 0 60 150">
-    <path d="M30 4C10 30 4 70 14 112c4 10 10 16 16 20 6-4 12-10 16-20C56 70 50 30 30 4Z" fill="#F3F6F5" stroke="#17202E" stroke-width="1.1"/>
-    <path d="M30 6v142M30 34 17 46M30 52 13 68M30 72 13 90M30 92 17 108M30 34l13 12M30 52l17 16M30 72l17 18M30 92l13 16" fill="none" stroke="#17202E" stroke-width=".8" stroke-opacity=".55"/>
-  </symbol></svg>
   <div class="wrap in">
-    <h1><span><b>Volez aussi haut</b></span><span><b>que votre conviction.</b></span></h1>
-    <p class="lead">Owlysium est un terminal de perpétuels : vous prenez un long ou un short avec levier, vous payez 1 % à l’ouverture, puis plus rien. Pas de frais à la sortie, pas d’abonnement.</p>
+    <h1><span><b>Fly as high</b></span><span><b>as your conviction.</b></span></h1>
+    <p class="lead">Owlysium is a perpetuals terminal. Take a long or a short with leverage, pay 1% when you open, and nothing after that: no exit fee, no subscription.</p>
     <div class="cta">
-      <a class="pill sun" href="trade.html">Ouvrir le terminal</a>
-      <a class="pill ghost" href="#frais">Calculer mes frais</a>
+      <a class="pill" href="trade.html">Open the terminal</a>
+      <a class="pill ghost" href="#fees">Work out my fees</a>
+    </div>
+    <div class="hstats">
+      <a href="trade.html#BTC"><span>Bitcoin</span><b data-h="BTC">—</b></a>
+      <a href="trade.html#ETH"><span>Ethereum</span><b data-h="ETH">—</b></a>
+      <a href="trade.html#SOL"><span>Solana</span><b data-h="SOL">—</b></a>
     </div>
   </div>
 </section>
 
-<section class="tape" aria-label="Prix en direct">
+<section class="tape" aria-label="Live prices">
   <ul id="tape"></ul>
-  <p>Prix des perpétuels lus en direct sur l’API publique de Hyperliquid.</p>
+  <p>Perpetual prices read live from the public Hyperliquid API.</p>
 </section>
 
+<div class="veilbg">
 <section class="show" id="show">
   <div class="wrap">
-    <h2 class="sec-h" data-rv style="font:300 clamp(40px,5vw,76px)/1 var(--display);letter-spacing:-.015em;max-width:13em"><span class="cap">L</span>e marché, tel qu’il bouge maintenant.</h2>
+    <h2 data-rv><span class="cap">T</span>he market, as it moves <em>right now.</em></h2>
     <div class="plate" id="plate">
-      <div class="top"><h3>BTC</h3><span class="num" id="pvPx">—</span><small id="pvChg"></small><span class="feed down" id="pvFeed"><i></i><span>Connexion…</span></span></div>
+      <div class="top"><h3>BTC</h3><span class="num" id="pvPx">—</span><small id="pvChg"></small><span class="feed down" id="pvFeed"><i></i><span>Connecting…</span></span></div>
       <div class="body">
-        <div class="cv"><p id="pvCap">Deux dernières heures, bougies d’une minute</p><canvas id="pvC" width="1200" height="680"></canvas></div>
+        <div class="cv"><p id="pvCap">Last two hours, one-minute candles</p><canvas id="pvC" width="1200" height="680"></canvas></div>
         <div class="mini"><ol class="a" id="pvA"></ol><div class="m" id="pvM">—</div><ol class="b" id="pvB"></ol></div>
       </div>
-      <div class="foot"><a class="l" href="trade.html#BTC">Prendre un long</a><a class="s" href="trade.html#BTC">Prendre un short</a></div>
+      <div class="foot"><a class="l" href="trade.html#BTC">Go long</a><a class="s" href="trade.html#BTC">Go short</a></div>
     </div>
   </div>
 </section>
 
-<section class="sec" id="frais">
+<section class="sec" id="fees">
   <div class="wrap">
-    <h2 data-rv><span class="cap">U</span>n pour cent, une seule fois.</h2>
-    <p class="intro" data-rv style="--i:1">Les frais sont calculés sur la taille totale de la position, c’est-à-dire la mise multipliée par le levier. Plus le levier est haut, plus ils pèsent sur votre mise : réglez les curseurs pour le voir avant de trader.</p>
+    <h2 data-rv><span class="cap">O</span>ne percent, <em>once.</em></h2>
+    <p class="intro" data-rv style="--i:1">The fee is charged on the full size of the position: your stake multiplied by your leverage. The higher the leverage, the more it weighs on your stake, so move the sliders and see it before you trade.</p>
     <div data-rv style="--i:2"><div class="feecalc tilt">
       <div>
-        <div class="fld"><div class="lab"><span>Mise</span><b id="cM">500 USDC</b></div><input type="range" id="cMr" min="10" max="5000" step="10" value="500" aria-label="Mise"></div>
-        <div class="fld"><div class="lab"><span>Levier</span><b id="cL">5x</b></div><input type="range" id="cLr" min="1" max="40" step="1" value="5" aria-label="Levier"></div>
-        <div class="fld" style="margin-bottom:0"><div class="lab"><span>Le marché bouge en votre faveur de</span><b id="cP">4 %</b></div><input type="range" id="cPr" min="-10" max="20" step=".5" value="4" aria-label="Mouvement du marché"></div>
+        <div class="fld"><div class="lab"><span>Stake</span><b id="cM">500 USDC</b></div><input type="range" id="cMr" min="10" max="5000" step="10" value="500" aria-label="Stake"></div>
+        <div class="fld"><div class="lab"><span>Leverage</span><b id="cL">5x</b></div><input type="range" id="cLr" min="1" max="40" step="1" value="5" aria-label="Leverage"></div>
+        <div class="fld" style="margin-bottom:0"><div class="lab"><span>The market moves your way by</span><b id="cP">4%</b></div><input type="range" id="cPr" min="-10" max="20" step=".5" value="4" aria-label="Market move"></div>
       </div>
       <div>
-        <h3>Frais d’ouverture</h3>
-        <div class="big" id="cFee">25,00</div>
+        <h3>Opening fee</h3>
+        <div class="big" id="cFee">25.00</div>
         <dl>
-          <div><dt>Taille de la position</dt><dd id="cN">—</dd></div>
-          <div><dt>Frais rapportés à la mise</dt><dd id="cR">—</dd></div>
-          <div><dt>Mouvement pour rembourser les frais</dt><dd>1,00 %</dd></div>
-          <div><dt>Résultat net après frais</dt><dd id="cNet">—</dd></div>
+          <div><dt>Position size</dt><dd id="cN">—</dd></div>
+          <div><dt>Fee as a share of your stake</dt><dd id="cR">—</dd></div>
+          <div><dt>Move needed to earn the fee back</dt><dd>1.00%</dd></div>
+          <div><dt>Net result after the fee</dt><dd id="cNet">—</dd></div>
         </dl>
         <p class="say" id="cSay"></p>
       </div>
@@ -91,31 +85,40 @@
   </div>
 </section>
 
-<section class="sec" id="marche" style="padding-top:0">
-  <div class="wrap">
-    <h2 data-rv><span class="cap">T</span>rois gestes, de la connexion à la position.</h2>
-    <ol class="steps">
-      <li data-rv style="--i:0"><h3>Connectez votre wallet</h3><p>MetaMask, Rabby ou tout wallet de navigateur. Une signature gratuite prouve que l’adresse est la vôtre ; elle devient votre compte.</p></li>
-      <li data-rv style="--i:1"><h3>Choisissez un marché et un sens</h3><p>BTC, ETH, SOL et sept autres. Long si vous pensez que le prix monte, short s’il doit baisser, avec le levier de votre choix.</p></li>
-      <li data-rv style="--i:2"><h3>Ouvrez, puis laissez courir</h3><p>Graphique TradingView, carnet d’ordres en direct, take-profit et stop-loss. Vous clôturez quand vous voulez, sans frais de sortie.</p></li>
-    </ol>
+<section class="sec" id="how" style="padding-top:0">
+  <div class="wrap muse">
+    <figure class="pic" data-px data-rv><img src="art/clio.webp" alt="Painting of Clio, the winged muse of history, writing on a tablet" width="840" height="1088" loading="lazy"><figcaption>Clio, muse of history, keeps the ledger.</figcaption></figure>
+    <div>
+      <h2 data-rv><span class="cap">T</span>hree moves, from wallet <em>to position.</em></h2>
+      <ol class="steps">
+        <li data-rv style="--i:0"><h3>Connect your wallet</h3><p>MetaMask, Rabby, Phantom or any browser wallet. A free signature proves the address is yours, and it becomes your account.</p></li>
+        <li data-rv style="--i:1"><h3>Pick a market and a side</h3><p>BTC, ETH, SOL and seven more. Long if you think the price rises, short if it falls, with the leverage you choose.</p></li>
+        <li data-rv style="--i:2"><h3>Open it, then let it run</h3><p>TradingView chart, live order book, take-profit and stop-loss. Every fill, fee and liquidation is written to your history.</p></li>
+      </ol>
+    </div>
   </div>
 </section>
+</div>
 
-<section class="truth" id="truth">
-  <div class="dawn" aria-hidden="true"></div>
+<section class="band" data-px aria-label="The Pantheon">
+  <img src="art/pantheon.webp" alt="Painting of the interior of the Pantheon in Rome" width="1100" height="714" loading="lazy">
+  <blockquote><p data-rv>The market rewards those who can see in the dark.</p></blockquote>
+</section>
+
+<section class="truth" id="truth" data-px>
+  <img class="skyimg" src="art/sky.webp" alt="" width="1500" height="604" loading="lazy">
   <div class="wrap">
-    <h2 data-rv>Ce qui est réel aujourd’hui, et ce qui ne l’est pas encore.</h2>
+    <h2 data-rv>What is real today, and what is <em>not yet.</em></h2>
     <div class="cols">
-      <div data-rv style="--i:1"><h3>Réel</h3><p>Les prix, le carnet d’ordres, le financement et l’intérêt ouvert viennent du marché en direct. Le moteur applique les mêmes règles qu’une vraie bourse : marge isolée, liquidation, ordres limites, frais.</p></div>
-      <div data-rv style="--i:2"><h3>Pas encore</h3><p>Les fonds. Chaque compte reçoit 10 000 USDC de test et aucun ordre ne part on-chain. Pour passer en argent réel, il faut un contrat de règlement audité : l’interface est prête à s’y brancher.</p></div>
+      <div data-rv style="--i:1"><h3>Real</h3><p>Prices, the order book, funding and open interest come from the live market. The engine applies the rules of a real exchange: isolated margin, liquidation, limit orders, fees.</p></div>
+      <div data-rv style="--i:2"><h3>Not yet</h3><p>The money. Each account receives 10,000 test USDC and no order is sent on-chain. Going live needs an audited settlement contract; the interface is ready to plug into one.</p></div>
     </div>
-    <a class="pill sun" href="trade.html">Essayer avec 10 000 USDC de test</a>
+    <a class="pill sun" href="trade.html">Try it with 10,000 test USDC</a>
   </div>
 </section>
 </main>
 
-<footer><div class="wrap"><span>Owlysium, mode test. Rien ici n’est un conseil en investissement ; le trading à effet de levier peut faire perdre toute la mise.</span><span>Graphiques par TradingView, prix par Hyperliquid.</span></div></footer>
+<footer><div class="wrap"><span>Owlysium, test mode. Nothing here is investment advice; leveraged trading can lose your entire stake.</span><span>Charts by TradingView, prices by Hyperliquid.</span></div></footer>
 
 <script src="js/config.js"></script>
 <script src="js/feed.js"></script>

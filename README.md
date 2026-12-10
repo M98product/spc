@@ -1,32 +1,31 @@
 # Owlysium
 
-Terminal de perpétuels : long ou short avec levier, 1 % de frais à l'ouverture, connexion wallet, graphique TradingView.
+A perpetuals terminal: go long or short with leverage, pay a 1% fee when you open, connect a wallet, chart on TradingView.
 
-## Lancer
+## Run
 
-Site statique, sans build. Il doit être servi en http(s) (les wallets ne s'injectent pas sur `file://`) :
+Static site, no build step. Serve it over http(s) (wallets do not inject on `file://`):
 
-    npx serve .          # ou : python3 -m http.server 8000
+    npx serve .          # or: python3 -m http.server 8000
 
-Puis ouvrir `http://localhost:3000` (accueil) ou `/trade.html` (terminal).
-Pour le mettre en ligne : `npx vercel` dans ce dossier, ou glisser le dossier sur Netlify / Cloudflare Pages.
+Then open `/` (landing page) or `/trade.html` (terminal). To publish: `npx vercel`, Netlify or Cloudflare Pages.
 
-## Ce qui est branché
+## What is wired up
 
-- **Prix, carnet, transactions, financement, intérêt ouvert** : API publique Hyperliquid (WebSocket, repli REST et reconnexion automatique) — `js/feed.js`
-- **Accueil** : profondeur 3D et animations au défilement, aperçu du marché en direct — `js/home.js`
-- **Graphique** : widget Advanced Chart de TradingView, symbole par marché — `js/app.js`
-- **Wallet** : EIP-6963 + `window.ethereum` (MetaMask, Rabby, Coinbase…), signature gratuite, compte démo — `js/wallet.js`
-- **Moteur** : marge isolée, ordres au marché et limites, TP/SL, liquidation, financement horaire, clôture partielle,
-  rattrapage sur les bougies réelles au retour sur la page — `js/engine.js`
+- **Prices, order book, trades, funding, open interest**: public Hyperliquid API (WebSocket, REST fallback, automatic reconnect) — `js/feed.js`
+- **Chart**: TradingView Advanced Chart widget, one symbol per market — `js/app.js`
+- **Wallet**: EIP-6963 + `window.ethereum` (MetaMask, Rabby, Phantom, Coinbase…), free signature, demo account — `js/wallet.js`
+- **Engine**: isolated margin, market and limit orders, TP/SL, liquidation, hourly funding, partial close,
+  catch-up on real candles when you return to the page — `js/engine.js`
+- **Landing page**: temple backdrop, paintings with scroll parallax, 3D live market plate — `js/home.js`, `art/`
 
-## Régler
+## Settings
 
-Tout est dans `js/config.js` : frais (`FEE_OPEN_BPS: 100` = 1 %, `FEE_CLOSE_BPS`), marchés et symboles TradingView,
-solde de départ, langue du graphique.
+Everything is in `js/config.js`: fees (`FEE_OPEN_BPS: 100` = 1%, `FEE_CLOSE_BPS`), markets and TradingView symbols,
+starting balance, chart language.
 
-## Limite à connaître
+## Known limit
 
-C'est un mode test : les USDC sont fictifs, stockés par adresse dans le navigateur, et aucun ordre ne part on-chain.
-Passer en argent réel demande un contrat de règlement (dépôts, marge, liquidations) audité, ou un backend qui route
-les ordres vers une bourse ; `Engine.place / close / cancel` sont les seuls points à rebrancher.
+This is test mode: the USDC is play money stored per address in the browser, and no order is sent on-chain.
+Going live needs an audited settlement contract (deposits, margin, liquidations) or a backend that routes orders
+to an exchange; `Engine.place / close / cancel` are the only points to rewire.

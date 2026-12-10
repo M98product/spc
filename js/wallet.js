@@ -1,4 +1,4 @@
-/* Owlysium — connexion wallet (EIP-6963 + window.ethereum) et compte démo. */
+/* Owlysium — wallet connection (EIP-6963 + window.ethereum) and demo account. */
 (function () {
   var CHAINS = { '0x1': 'Ethereum', '0xa4b1': 'Arbitrum', '0x2105': 'Base', '0xa': 'Optimism', '0x89': 'Polygon', '0x38': 'BNB Chain', '0x3e7': 'HyperEVM', '0xa86a': 'Avalanche' };
   var found = [];           // {info:{name,icon,rdns,uuid}, provider}
@@ -20,7 +20,7 @@
     var l = found.slice();
     if (!l.length && window.ethereum) {
       var e = window.ethereum;
-      l.push({ info: { name: e.isRabby ? 'Rabby' : e.isMetaMask ? 'MetaMask' : e.isCoinbaseWallet ? 'Coinbase Wallet' : 'Wallet du navigateur', rdns: 'injected', uuid: 'injected', icon: '' }, provider: e });
+      l.push({ info: { name: e.isRabby ? 'Rabby' : e.isMetaMask ? 'MetaMask' : e.isCoinbaseWallet ? 'Coinbase Wallet' : 'Browser wallet', rdns: 'injected', uuid: 'injected', icon: '' }, provider: e });
     }
     return l;
   }
@@ -43,13 +43,13 @@
 
   function connect(uuid) {
     var w = list().filter(function (x) { return x.info.uuid === uuid; })[0];
-    if (!w) return Promise.reject(new Error('Wallet introuvable'));
+    if (!w) return Promise.reject(new Error('Wallet not found'));
     return w.provider.request({ method: 'eth_requestAccounts' }).then(function (a) {
-      if (!a || !a.length) throw new Error('Aucun compte autorisé');
+      if (!a || !a.length) throw new Error('No account was authorized');
       var addr = a[0];
       if (ls('icarus:signed:' + addr.toLowerCase())) return attach(w, addr);
-      var msg = 'Owlysium — connexion au terminal\n\nAdresse : ' + addr + '\nDate : ' + new Date().toISOString() +
-        '\n\nCette signature prouve que le wallet vous appartient. Elle ne coûte aucun gaz et n’autorise aucune transaction.';
+      var msg = 'Owlysium — terminal sign-in\n\nAddress: ' + addr + '\nDate: ' + new Date().toISOString() +
+        '\n\nThis signature proves the wallet is yours. It costs no gas and authorizes no transaction.';
       return w.provider.request({ method: 'personal_sign', params: [hex(msg), addr] }).then(function (sig) {
         ls('icarus:signed:' + addr.toLowerCase(), sig.slice(0, 20)); return attach(w, addr);
       });
@@ -59,7 +59,7 @@
   function demo() {
     var a = ls('icarus:demo');
     if (!a) { var r = crypto.getRandomValues(new Uint8Array(20)); a = '0x'; for (var i = 0; i < 20; i++) a += r[i].toString(16).padStart(2, '0'); ls('icarus:demo', a); }
-    cur = { address: a, provider: null, name: 'Compte démo', chainId: null, demo: true };
+    cur = { address: a, provider: null, name: 'Demo account', chainId: null, demo: true };
     ls('icarus:wallet', 'demo'); emit(); return cur;
   }
 
@@ -68,7 +68,7 @@
     ls('icarus:wallet', null); emit();
   }
 
-  function restore() {   // reconnexion silencieuse, sans pop-up
+  function restore() {   // silent reconnect, no pop-up
     var last = ls('icarus:wallet'); if (!last) return;
     if (last === 'demo') return demo();
     discover();
@@ -83,7 +83,7 @@
   window.Wallet = {
     on: function (f) { listeners.push(f); }, list: list, discover: discover, connect: connect, demo: demo,
     disconnect: disconnect, restore: restore, state: function () { return cur; },
-    chainName: function () { return cur.demo ? 'Démo' : (CHAINS[cur.chainId] || (cur.chainId ? 'Chaîne ' + parseInt(cur.chainId, 16) : '')); },
+    chainName: function () { return cur.demo ? 'Demo' : (CHAINS[cur.chainId] || (cur.chainId ? 'Chain ' + parseInt(cur.chainId, 16) : '')); },
     short: function (a) { a = a || cur.address; return a ? a.slice(0, 6) + '…' + a.slice(-4) : ''; }
   };
 })();

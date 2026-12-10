@@ -1,5 +1,5 @@
-/* Owlysium — flux de marché en direct (API publique Hyperliquid : WebSocket + repli REST).
-   Prix, carnet d'ordres et transactions. Si le WebSocket se tait, on bascule sur REST et on se reconnecte. */
+/* Owlysium — live market feed (public Hyperliquid API: WebSocket with REST fallback).
+   Prices, order book and trades. If the WebSocket goes quiet, fall back to REST and reconnect. */
 (function () {
   var C = window.ICARUS_CONFIG;
   var wanted = {}; C.MARKETS.forEach(function (m) { wanted[m.coin] = m; });
@@ -30,7 +30,7 @@
         if (p > 0 && (!wsUp || !o.mark || now - o.ts > 5000)) { o.mark = p; o.ts = now; }
       });
       emit(listeners);
-    }).catch(function (e) { console.warn('[Owlysium] REST indisponible :', e.message); });
+    }).catch(function (e) { console.warn('[Owlysium] REST unavailable:', e.message); });
   }
 
   function applyBook(d) {
@@ -39,7 +39,7 @@
     var bids = d.levels[0].map(f), asks = d.levels[1].map(f);
     if (!bids.length || !asks.length) return;
     book = { coin: d.coin, bids: bids, asks: asks, ts: Date.now() };
-    // le prix du marché affiché suit le milieu du carnet : un seul prix partout à l'écran
+    // the displayed market price follows the book mid: one price everywhere on screen
     var o = slot(d.coin); o.mark = (bids[0].px + asks[0].px) / 2; o.ts = book.ts;
     emit(bookListeners); emit(listeners);
   }
@@ -56,7 +56,7 @@
     if (!bookCoin || (wsUp && bookFresh(6000))) return;
     var c = bookCoin;
     post({ type: 'l2Book', coin: c }).then(function (d) { if (c === bookCoin) applyBook(d); }).catch(function () {});
-    if (wsUp && Date.now() - lastSub > 10000) subBook();   // le WebSocket est ouvert mais le carnet ne vient plus : on se réabonne
+    if (wsUp && Date.now() - lastSub > 10000) subBook();   // the socket is open but the book stopped coming: resubscribe
   }
 
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
@@ -81,7 +81,7 @@
       if (m.channel === 'allMids' && m.data && m.data.mids) {
         var now = Date.now(), mids = m.data.mids;
         for (var c in wanted) {
-          if (c === bookCoin && bookFresh(3000)) continue;   // ce marché est déjà alimenté par son carnet
+          if (c === bookCoin && bookFresh(3000)) continue;   // this market is already fed by its book
           var p = +mids[c]; if (p > 0) { var o = slot(c); o.mark = p; o.ts = now; }
         }
         emit(listeners);
@@ -94,7 +94,7 @@
   function schedule() { retry++; setTimeout(connect, Math.min(15000, 800 * retry)); }
   function watchdog() {
     if (wsUp) send({ method: 'ping' });
-    // connexion ouverte mais muette depuis 12 s : on la ferme, onclose relance
+    // socket open but silent for 12s: close it, onclose reconnects
     if (wsUp && Date.now() - lastMsg > 12000 && ws) { try { ws.close(); } catch (e) {} }
   }
 

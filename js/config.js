@@ -1,14 +1,14 @@
-/* Owlysium — configuration. Tout ce qui est réglable est ici. */
+/* Owlysium — configuration. Everything adjustable lives here. */
 window.ICARUS_CONFIG = {
   NAME: 'Owlysium',
-  FEE_OPEN_BPS: 100,      // 1 % du notionnel, prélevé une seule fois à l'ouverture
-  FEE_CLOSE_BPS: 0,       // clôture gratuite (mettre 100 pour 1 % aussi à la sortie)
-  START_BALANCE: 10000,   // USDC de test crédités à la première connexion
+  FEE_OPEN_BPS: 100,      // 1% of notional, charged once when the position opens
+  FEE_CLOSE_BPS: 0,       // closing is free (set 100 to charge 1% on exit too)
+  START_BALANCE: 10000,   // test USDC credited on first connection
   FAUCET_AMOUNT: 10000,
-  STALE_MS: 20000,        // au-delà, le prix est considéré périmé et le trading est suspendu
+  STALE_MS: 20000,        // past this, the price counts as stale and trading pauses
   HL_REST: 'https://api.hyperliquid.xyz/info',
   HL_WS: 'wss://api.hyperliquid.xyz/ws',
-  TV_LOCALE: 'fr',
+  TV_LOCALE: 'en',
   MARKETS: [
     { coin: 'BTC',  name: 'Bitcoin',   tv: 'BINANCE:BTCUSDT.P',  lev: 40 },
     { coin: 'ETH',  name: 'Ethereum',  tv: 'BINANCE:ETHUSDT.P',  lev: 25 },

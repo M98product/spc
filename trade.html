@@ -1,26 +1,27 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owlysium — Terminal</title>
-<meta name="description" content="Tradez les perpétuels en long ou en short, avec 1 % de frais à l’ouverture et rien d’autre.">
+<meta name="description" content="Trade perpetuals long or short, with a 1% fee when you open and nothing else.">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="monument dim" aria-hidden="true"><img src="art/temple.webp" alt="" width="1512" height="1017"></div>
 <header class="bar">
-  <a class="brand" href="index.html"><img src="brand/owlysium-mark.svg" alt="" width="30" height="30">Owlysium</a>
-  <nav aria-label="Principal">
+  <a class="brand" href="index.html"><img src="brand/owlysium-mark-light.svg" alt="" width="30" height="30">Owlysium</a>
+  <nav aria-label="Main">
     <a href="trade.html" class="on">Terminal</a>
-    <a href="index.html#frais">Frais</a>
-    <a href="index.html#marche">Comment ça marche</a>
+    <a href="index.html#fees">Fees</a>
+    <a href="index.html#how">How it works</a>
   </nav>
   <span class="sp"></span>
-  <span class="feed down" id="feed"><i></i><span>Connexion au flux…</span></span>
-  <button class="pill" id="walletBtn">Connecter un wallet</button>
+  <span class="feed down" id="feed"><i></i><span>Connecting to feed…</span></span>
+  <button class="pill" id="walletBtn">Connect wallet</button>
 </header>
-<div class="testnote"><span><b>Mode test.</b> Les prix sont ceux du marché réel ; les USDC sont fictifs et aucune transaction n’est envoyée on-chain.</span></div>
+<div class="testnote"><span><b>Test mode.</b> Prices are the real market’s; the USDC is play money and no transaction is sent on-chain.</span></div>
 
 <div class="mkt">
   <button class="pick" id="pick" aria-haspopup="listbox" aria-expanded="false">
@@ -29,105 +30,105 @@
   </button>
   <div class="px" id="px">—</div>
   <div class="stats">
-    <div><span>Variation 24 h</span><b id="sChg">—</b></div>
-    <div><span>Prix oracle</span><b id="sOracle">—</b></div>
-    <div><span>Financement / h</span><b id="sFund">—</b></div>
-    <div><span>Intérêt ouvert</span><b id="sOi">—</b></div>
-    <div><span>Volume 24 h</span><b id="sVol">—</b></div>
-    <div><span>Levier max</span><b id="sLev">—</b></div>
+    <div><span>24h change</span><b id="sChg">—</b></div>
+    <div><span>Oracle price</span><b id="sOracle">—</b></div>
+    <div><span>Funding / h</span><b id="sFund">—</b></div>
+    <div><span>Open interest</span><b id="sOi">—</b></div>
+    <div><span>24h volume</span><b id="sVol">—</b></div>
+    <div><span>Max leverage</span><b id="sLev">—</b></div>
   </div>
   <div class="menu" id="menu" role="listbox" hidden></div>
 </div>
 
 <main class="desk">
-  <section class="chart" aria-label="Graphique">
-    <div class="fallback" id="tvFallback">Chargement du graphique TradingView…</div>
+  <section class="chart" aria-label="Chart">
+    <div class="fallback" id="tvFallback">Loading the TradingView chart…</div>
     <div id="tv" style="height:100%"></div>
   </section>
 
-  <section class="book" aria-label="Carnet d’ordres">
+  <section class="book" aria-label="Order book">
     <div class="ph bt" role="tablist">
-      <button role="tab" data-bt="book" aria-selected="true">Carnet</button>
-      <button role="tab" data-bt="trades" aria-selected="false">Transactions</button>
+      <button role="tab" data-bt="book" aria-selected="true">Order book</button>
+      <button role="tab" data-bt="trades" aria-selected="false">Trades</button>
       <span id="bookAge"></span>
     </div>
     <div class="bk" id="bkBook">
-      <div class="bh"><span>Prix</span><span>Taille</span><span>Cumul</span></div>
+      <div class="bh"><span>Price</span><span>Size</span><span>Total</span></div>
       <ol class="asks" id="asks"></ol>
       <div class="mid"><b id="bookMid">—</b><span class="dim" id="bookSpread"></span></div>
       <ol class="bids" id="bids"></ol>
-      <div class="imb"><i id="imbBar"></i><span id="imbL">Acheteurs —</span><span id="imbR">Vendeurs —</span></div>
+      <div class="imb"><i id="imbBar"></i><span id="imbL">Buyers —</span><span id="imbR">Sellers —</span></div>
     </div>
     <div class="bk" id="bkTrades" hidden>
-      <div class="bh"><span>Prix</span><span>Taille</span><span>Heure</span></div>
+      <div class="bh"><span>Price</span><span>Size</span><span>Time</span></div>
       <ol class="tr" id="trades"></ol>
     </div>
   </section>
 
-  <section class="ticket" aria-label="Passer un ordre">
-    <div class="sides" role="group" aria-label="Sens">
+  <section class="ticket" aria-label="Place an order">
+    <div class="sides" role="group" aria-label="Side">
       <button data-side="long" aria-pressed="true">Long</button>
       <button data-side="short" aria-pressed="false">Short</button>
     </div>
     <div class="types" role="tablist">
-      <button role="tab" data-type="market" aria-selected="true">Au marché</button>
-      <button role="tab" data-type="limit" aria-selected="false">Limite</button>
+      <button role="tab" data-type="market" aria-selected="true">Market</button>
+      <button role="tab" data-type="limit" aria-selected="false">Limit</button>
     </div>
     <div class="fld" id="limitFld" hidden>
-      <div class="lab"><span>Prix limite</span><button type="button" id="limitNow">Prix actuel</button></div>
+      <div class="lab"><span>Limit price</span><button type="button" id="limitNow">Current price</button></div>
       <div class="inp"><input id="limitPx" inputmode="decimal" autocomplete="off" placeholder="0"><span>USD</span></div>
     </div>
     <div class="fld">
-      <div class="lab"><span>Mise</span><span>Disponible : <b class="num" id="avail">—</b></span></div>
-      <div class="inp"><input id="margin" inputmode="decimal" autocomplete="off" placeholder="0,00" value="100"><span>USDC</span></div>
-      <div class="quick" id="quick"><button data-f=".25">25 %</button><button data-f=".5">50 %</button><button data-f=".75">75 %</button><button data-f="1">Max</button></div>
+      <div class="lab"><span>Stake</span><span>Available: <b class="num" id="avail">—</b></span></div>
+      <div class="inp"><input id="margin" inputmode="decimal" autocomplete="off" placeholder="0.00" value="100"><span>USDC</span></div>
+      <div class="quick" id="quick"><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f=".75">75%</button><button data-f="1">Max</button></div>
     </div>
     <div class="fld">
-      <div class="lab"><span>Levier</span><span id="levMax"></span></div>
+      <div class="lab"><span>Leverage</span><span id="levMax"></span></div>
       <div class="lev">
-        <input type="range" id="levR" min="1" max="40" step="1" value="5" aria-label="Levier">
-        <div class="inp"><input id="levN" inputmode="numeric" value="5" aria-label="Levier"><span>x</span></div>
+        <input type="range" id="levR" min="1" max="40" step="1" value="5" aria-label="Leverage">
+        <div class="inp"><input id="levN" inputmode="numeric" value="5" aria-label="Leverage"><span>x</span></div>
       </div>
     </div>
-    <label class="chk"><input type="checkbox" id="stopsOn"> Take-profit et stop-loss</label>
+    <label class="chk"><input type="checkbox" id="stopsOn"> Take-profit and stop-loss</label>
     <div class="two" id="stopsFld" hidden>
       <div class="inp"><input id="tp" inputmode="decimal" autocomplete="off" placeholder="TP"><span>USD</span></div>
       <div class="inp"><input id="sl" inputmode="decimal" autocomplete="off" placeholder="SL"><span>USD</span></div>
     </div>
     <dl class="sum">
-      <div><dt>Prix d’entrée estimé</dt><dd id="qPx">—</dd></div>
-      <div><dt>Taille de la position</dt><dd id="qSize">—</dd></div>
-      <div><dt>Prix de liquidation</dt><dd id="qLiq">—</dd></div>
-      <div><dt>Frais d’ouverture (<span id="feePct">1</span> %)</dt><dd id="qFee">—</dd></div>
-      <div><dt>Frais de clôture</dt><dd id="qClose">—</dd></div>
-      <div class="tot"><dt>Débité du solde</dt><dd id="qCost">—</dd></div>
+      <div><dt>Estimated entry price</dt><dd id="qPx">—</dd></div>
+      <div><dt>Position size</dt><dd id="qSize">—</dd></div>
+      <div><dt>Liquidation price</dt><dd id="qLiq">—</dd></div>
+      <div><dt>Opening fee (<span id="feePct">1</span>%)</dt><dd id="qFee">—</dd></div>
+      <div><dt>Closing fee</dt><dd id="qClose">—</dd></div>
+      <div class="tot"><dt>Debited from balance</dt><dd id="qCost">—</dd></div>
     </dl>
-    <button class="go long" id="submit">Ouvrir un long</button>
+    <button class="go long" id="submit">Open long</button>
     <p class="err" id="err" role="alert"></p>
   </section>
 
-  <section class="tabs" aria-label="Positions et ordres">
+  <section class="tabs" aria-label="Positions and orders">
     <div class="th" role="tablist">
       <button role="tab" data-tab="pos" aria-selected="true">Positions<b id="nPos">0</b></button>
-      <button role="tab" data-tab="ord" aria-selected="false">Ordres en attente<b id="nOrd">0</b></button>
-      <button role="tab" data-tab="his" aria-selected="false">Historique</button>
+      <button role="tab" data-tab="ord" aria-selected="false">Open orders<b id="nOrd">0</b></button>
+      <button role="tab" data-tab="his" aria-selected="false">History</button>
     </div>
     <div class="scroll" id="tabBody"></div>
   </section>
 
-  <section class="side" aria-label="Compte">
-    <h2>Compte</h2>
-    <div class="eq"><span id="aEq">—</span><small>USDC de test</small></div>
+  <section class="side" aria-label="Account">
+    <h2>Account</h2>
+    <div class="eq"><span id="aEq">—</span><small>test USDC</small></div>
     <dl>
-      <div><dt>Solde disponible</dt><dd id="aBal">—</dd></div>
-      <div><dt>Marge engagée</dt><dd id="aUsed">—</dd></div>
-      <div><dt>Réservé aux ordres</dt><dd id="aRes">—</dd></div>
-      <div><dt>Gain ou perte latent</dt><dd id="aPnl">—</dd></div>
-      <div><dt>Frais payés</dt><dd id="aFees">—</dd></div>
+      <div><dt>Available balance</dt><dd id="aBal">—</dd></div>
+      <div><dt>Margin in use</dt><dd id="aUsed">—</dd></div>
+      <div><dt>Reserved for orders</dt><dd id="aRes">—</dd></div>
+      <div><dt>Unrealized P&amp;L</dt><dd id="aPnl">—</dd></div>
+      <div><dt>Fees paid</dt><dd id="aFees">—</dd></div>
     </dl>
     <div class="row">
-      <button class="act" id="faucet">Recevoir 10 000 USDC de test</button>
-      <button class="act" id="resetAcct">Remettre à zéro</button>
+      <button class="act" id="faucet">Get 10,000 test USDC</button>
+      <button class="act" id="resetAcct">Reset account</button>
     </div>
   </section>
 </main>
