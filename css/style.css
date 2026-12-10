@@ -31,7 +31,7 @@ input,select{font:inherit;color:inherit}
 /* barre du haut, commune aux deux pages */
 .bar{display:flex;align-items:center;gap:22px;height:58px;padding:0 22px;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:30;background:rgba(11,11,14,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:9px;font:300 28px/1 var(--display);text-decoration:none;letter-spacing:-.01em}
-.brand img{display:block;width:34px;height:34px}
+.brand img{display:block;width:34px;height:34px;border-radius:50%}
 .bar nav{display:flex;gap:22px;font-weight:500}
 .bar nav a{text-decoration:none;opacity:.65;padding:6px 0}.bar nav a:hover,.bar nav a.on{opacity:1}
 .bar .sp{flex:1}
@@ -348,7 +348,7 @@ table.risk th:first-child{padding-left:0}
 .ca{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 0 0 13px;border:1px solid var(--rule);border-radius:4px;background:rgba(241,234,219,.04);font-size:13px;white-space:nowrap;overflow:hidden;transition:border-color .15s,background .15s}
 .ca span{color:var(--sun-2);font-weight:600}
 .ca code{font:500 13px/1 var(--mono);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
-.ca svg{box-sizing:content-box;width:15px;height:15px;flex:none;padding:0 11px;margin-left:3px;align-self:stretch;border-left:1px solid var(--rule);background:rgba(241,234,219,.06);color:var(--sun-2);transition:background .15s,color .15s}
+.ca svg{box-sizing:content-box;width:15px;height:100%;flex:none;padding:0 11px;margin-left:3px;border-left:1px solid var(--rule);background:rgba(241,234,219,.06);color:var(--sun-2);transition:background .15s,color .15s}
 .ca:hover{border-color:var(--sun);background:rgba(216,178,110,.08)}
 .ca:hover svg{background:var(--sun);color:var(--sky)}
 .ca:active svg{background:var(--sun-2)}
