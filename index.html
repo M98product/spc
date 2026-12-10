@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacexium — Equity-powered execution for the agent economy</title>
+<meta name="description" content="Spacexium is an equity-powered execution layer for the agent economy. An independent EVM L3 on Elysium.">
+<meta name="theme-color" content="#f2f2f2">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Spacexium">
+<meta property="og:description" content="An equity-powered execution layer for the agent economy. An independent EVM L3 on Elysium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#000;--char:#2a2a2a;--rim:#151515;--smoke:#6b6b6b;--ash:#a3a3a3;
+  --hair:#dcdcdc;--mist:#e8e8e8;--paper:#f2f2f2;--fog:#f7f7f7;--white:#fff;
+  --up:#15803d;--down:#dc2626;
+  --display:"DM Sans","Archivo",ui-sans-serif,system-ui,sans-serif;
+  --sans:"Archivo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --wrap:1312px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img,svg{display:block}
+.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 32px}
+.mono{font-family:var(--mono)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:999;background:#000;color:#fff;padding:8px 14px;border-radius:99px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;height:58px;padding:0 28px;border-radius:999px;font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.01em;transition:transform .35s var(--ease),background .25s,box-shadow .35s var(--ease);position:relative;overflow:hidden;white-space:nowrap}
+.btn .lbl{display:inline-block;position:relative;overflow:hidden;line-height:1.25}
+.btn .lbl span{display:block;transition:transform .45s var(--ease)}
+.btn .lbl span+span{position:absolute;inset:0;transform:translateY(110%)}
+.btn:hover .lbl span:first-child{transform:translateY(-110%)}
+.btn:hover .lbl span+span{transform:translateY(0)}
+.btn:active{transform:scale(.97)}
+.btn-dark{background:#000;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 10px 24px -12px rgba(0,0,0,.5)}
+.btn-dark:hover{box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 16px 30px -12px rgba(0,0,0,.55)}
+.btn-light{background:#fff;color:#000;box-shadow:0 0 0 1px var(--hair) inset}
+.btn-light:hover{box-shadow:0 0 0 1px #000 inset}
+.btn-white{background:#fff;color:#000}
+.btn-sm{height:38px;padding:0 17px;font-size:14px}
+.arrow{width:15px;height:15px;transition:transform .35s var(--ease)}
+.btn:hover .arrow{transform:translateX(3px)}
+.link{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:15px;border-bottom:1px solid currentColor;padding-bottom:2px;transition:gap .3s var(--ease)}
+.link:hover{gap:10px}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;padding:14px 0;transition:padding .5s var(--ease)}
+.nav-in{margin:0 auto;max-width:var(--wrap);padding:0 32px;display:flex;align-items:center;gap:40px;height:52px;border-radius:999px;transition:max-width .6s var(--ease),background .4s,box-shadow .4s,padding .6s var(--ease),backdrop-filter .4s}
+.nav.pill{padding:14px 16px}
+.nav.pill .nav-in{max-width:820px;padding:0 8px 0 22px;background:rgba(255,255,255,.82);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 12px 40px -16px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.045em}
+.brand svg{width:31px;height:31px;transition:transform .8s var(--ease)}
+.brand:hover svg{transform:rotate(-30deg)}
+.nav-links{display:flex;gap:30px;font-size:14px;color:#3a3a3a}
+.nav-links a{position:relative;transition:color .2s}
+.nav-links a:hover{color:#000}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:#000;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+.nav-links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--smoke);line-height:1.15;text-align:right}
+.status b{display:block;color:#000;font-weight:500;font-family:var(--mono);font-size:11.5px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ash);position:relative;flex:none}
+.dot.on{background:#16a34a}
+.dot.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid #16a34a;animation:ping 2s infinite}
+@keyframes ping{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.nav.pill .status{display:none}
+.burger{display:none;width:38px;height:38px;border-radius:50%;background:#000;color:#fff;align-items:center;justify-content:center}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;padding-top:108px;overflow:hidden;background:var(--paper)}
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero .wrap{position:relative;z-index:2;pointer-events:none}
+.hero .wrap *{pointer-events:auto}
+.hero h1{font-family:var(--display);font-weight:600;font-size:clamp(58px,9.6vw,138px);line-height:.86;letter-spacing:-.065em;max-width:900px;padding-left:2px}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.06em}
+.hero h1 .ch{display:inline-block;transform:translateY(105%);animation:rise 1s var(--ease) forwards}
+@keyframes rise{to{transform:translateY(0)}}
+.hero p.lead{margin-top:30px;max-width:620px;font-size:19px;line-height:1.6;color:#1c1c1c;opacity:0;animation:fade 1s .7s var(--ease) forwards}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;opacity:0;animation:fade 1s .8s var(--ease) forwards}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 12px;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--hair) inset;font-size:12.5px;backdrop-filter:blur(8px)}
+.chip b{font-weight:600}
+.chip .ca{font-family:var(--mono);color:var(--smoke);font-size:11.5px}
+.chip .tag{background:#000;color:#fff;border-radius:99px;padding:3px 9px;font-size:11px}
+.hero .ctas{display:flex;gap:12px;margin-top:34px;opacity:0;animation:fade 1s .9s var(--ease) forwards}
+
+.ticker{position:relative;z-index:2;margin-top:58px;display:grid;grid-template-columns:repeat(6,1fr);border-radius:22px;background:rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 1px rgba(0,0,0,.07) inset;overflow:hidden;opacity:0;animation:fade 1.1s 1.05s var(--ease) forwards}
+.tk{padding:20px 20px 22px;border-right:1px solid rgba(0,0,0,.07);border-bottom:1px solid rgba(0,0,0,.07);min-height:112px;transition:background .3s}
+.tk:hover{background:rgba(255,255,255,.7)}
+.tk:nth-child(6n){border-right:0}.tk:nth-child(n+7){border-bottom:0}
+.tk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.tk-h .ic{display:flex;align-items:center;gap:8px}
+.tk-h .ic i{width:20px;height:20px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-style:normal;font-size:10px;font-family:var(--mono)}
+.tk-h .ic i.l{background:#fff;color:#000;box-shadow:0 0 0 1px #000 inset}
+.tk-d{font-size:11.5px;font-weight:500;font-family:var(--mono)}
+.tk-d.live{color:var(--up)}.tk-d.spec{color:var(--ash)}
+.tk-v{margin-top:16px;font-family:var(--display);display:flex;align-items:flex-start;line-height:1;white-space:nowrap}
+.tk-v .s{font-size:13px;color:#3a3a3a;margin-top:9px;letter-spacing:-.01em}
+.tk-v .b{font-size:24px;font-weight:600;letter-spacing:-.04em}
+.tk-v .p{font-size:11px;font-weight:600;margin-left:1px}
+.tk-v .u{font-size:12px;color:var(--smoke);margin:9px 0 0 5px}
+.tk-v.flash .b{animation:flash .8s}
+@keyframes flash{0%{color:#16a34a}100%{color:#000}}
+.hero-foot{height:64px}
+
+/* ---------- sections ---------- */
+section{position:relative}
+.sec{padding:140px 0}
+.eyebrow{font-size:13px;color:var(--smoke);margin-bottom:26px;display:flex;align-items:center;gap:8px}
+.h2{font-family:var(--display);font-weight:600;font-size:clamp(38px,4.6vw,64px);line-height:.98;letter-spacing:-.055em}
+.h2 .g{color:var(--ash)}
+.sub{margin-top:22px;max-width:560px;font-size:16.5px;color:#3a3a3a;line-height:1.6}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+/* problem / answer */
+.pa{background:#fff}
+.pa-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.pa-left{border-right:1px solid var(--mist);padding-right:56px}
+.qs{margin-top:44px;border-top:1px solid var(--mist)}
+.q{width:100%;display:grid;grid-template-columns:42px 1fr 30px;align-items:center;text-align:left;padding:22px 0;border-bottom:1px solid var(--mist);font-size:16.5px;position:relative;overflow:hidden}
+.q .n{font-family:var(--mono);font-size:11.5px;color:var(--ash)}
+.q .t{transition:opacity .35s,transform .45s var(--ease)}
+.q .pl{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px var(--hair) inset;display:grid;place-items:center;transition:background .3s,transform .5s var(--ease),color .3s}
+.q .mq{position:absolute;left:42px;right:30px;top:50%;transform:translateY(40%);opacity:0;white-space:nowrap;overflow:hidden;font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.03em;transition:opacity .35s,transform .45s var(--ease);pointer-events:none}
+.q .mq span{display:inline-block;animation:mq 14s linear infinite;padding-right:40px}
+@keyframes mq{to{transform:translateX(-100%)}}
+.q:hover .t,.q[aria-pressed=true] .t{opacity:0;transform:translateY(-120%)}
+.q:hover .mq,.q[aria-pressed=true] .mq{opacity:1;transform:translateY(-50%)}
+.q[aria-pressed=true] .pl{background:#000;color:#fff;transform:rotate(45deg)}
+.answer{position:sticky;top:110px;background:#000;color:#fff;border-radius:22px;padding:34px;min-height:560px;display:flex;flex-direction:column;overflow:hidden}
+.answer .ey{font-size:13px;color:#8a8a8a}
+.answer .ring-art{position:absolute;right:-90px;top:-70px;width:320px;opacity:.18}
+.answer .body{margin-top:auto;position:relative}
+.answer h3{font-family:var(--display);font-weight:600;font-size:clamp(28px,2.6vw,38px);line-height:1.08;letter-spacing:-.045em}
+.answer h3 .g{color:#7a7a7a}
+.answer p{margin-top:20px;font-size:15px;color:#bdbdbd;line-height:1.65;max-width:520px}
+.answer p b{color:#fff;font-weight:600}
+.answer .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:30px;border-top:1px solid #262626}
+.answer .stats div{padding:18px 0 0;font-size:12.5px;color:#8a8a8a}
+.answer .stats strong{display:block;font-family:var(--display);color:#fff;font-size:26px;letter-spacing:-.04em;font-weight:600;margin-top:4px}
+.swap{transition:opacity .35s,transform .45s var(--ease)}
+.swap.out{opacity:0;transform:translateY(12px)}
+
+/* network table */
+.net{background:var(--paper)}
+.net-card{margin-top:56px;background:#fff;border-radius:22px;box-shadow:0 0 0 1px var(--mist) inset;display:grid;grid-template-columns:1.25fr 1fr 1fr;overflow:hidden}
+.net-col{padding:28px;border-right:1px solid var(--mist)}
+.net-col:last-child{border-right:0;background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(0,0,0,.025) 9px 10px)}
+.net-col h4{font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--fog);font-size:14px}
+.kv:first-of-type{border-top:0}
+.kv .k{font-family:var(--display);font-weight:600;letter-spacing:-.02em;font-size:15.5px;min-width:118px}
+.kv .m{color:var(--smoke);font-size:12.5px}
+.kv .v{font-family:var(--mono);font-size:12.5px;text-align:right}
+.kv .copyable{cursor:pointer;border-bottom:1px dashed var(--ash)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.chips span{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;padding:8px 0}
+.chips span em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ash);margin-left:auto}
+.chips.sm span{font-size:12px;color:var(--smoke);background:#fff;border-radius:99px;box-shadow:0 0 0 1px var(--mist) inset;padding:6px 10px}
+.bullet{width:16px;height:16px;border-radius:50%;background:#000;flex:none;display:grid;place-items:center}
+.bullet::after{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid #fff}
+.net-note{margin-top:18px;font-size:12.5px;color:var(--smoke)}
+
+/* steps */
+.steps{background:#fff}
+.step-grid{margin-top:56px;display:grid;grid-template-columns:1.05fr 1fr 1fr;grid-template-rows:auto auto;gap:14px}
+.stp{position:relative;border-radius:22px;background:radial-gradient(120% 100% at 0% 0%,#3a3a3a 0%,#161616 45%,#0b0b0b 100%);color:#fff;padding:28px;min-height:250px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;transition:transform .6s var(--ease)}
+.stp:hover{transform:translateY(-4px)}
+.stp::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.08) 45%,transparent 60%);transform:translateX(-60%);transition:transform 1.2s var(--ease);z-index:-1}
+.stp:hover::before{transform:translateX(60%)}
+.stp.big{grid-row:span 2;min-height:520px}
+.stp.wide{grid-column:span 2}
+.stp .num{font-family:var(--display);font-weight:500;font-size:54px;letter-spacing:-.05em;line-height:1}
+.stp h3{font-family:var(--display);font-weight:600;font-size:21px;margin-top:22px;letter-spacing:-.02em}
+.stp p{margin-top:10px;font-size:14px;color:#bdbdbd;line-height:1.6;max-width:430px}
+.stp .ghost{position:absolute;right:22px;top:22px;width:92px;height:92px;opacity:.22;stroke:#fff;fill:none;stroke-width:1.2}
+.stp.big .ghost-planet{position:absolute;left:50%;top:38%;width:78%;transform:translate(-50%,-50%) rotate(-14deg);animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-50%,-56%) rotate(-8deg)}}
+
+/* dark architecture */
+.dark{background:#000;color:#fff}
+.dark .h2 .g{color:#6b6b6b}
+.dark .sub{color:#a8a8a8}
+.arch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+.arch-top svg{width:150px;flex:none;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arch{margin-top:72px;display:grid;grid-template-columns:1fr 90px 1fr 90px 1fr;align-items:stretch}
+.arch-col h5{font-size:12px;color:#8a8a8a;font-weight:500;margin-bottom:12px}
+.node{border-radius:16px;background:#0f0f0f;box-shadow:0 0 0 1px #222 inset;padding:18px;margin-bottom:12px;transition:transform .5s var(--ease),box-shadow .3s}
+.node:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #444 inset}
+.node .nt{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px}
+.node .nt i{width:26px;height:26px;border-radius:8px;background:#1d1d1d;display:grid;place-items:center;font-style:normal}
+.node .nt i svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:1.6}
+.node p{margin-top:14px;font-size:12.5px;color:#9a9a9a;line-height:1.6}
+.node.w{background:#fff;color:#000;box-shadow:none}
+.node.w .nt i{background:#000}
+.node.w p{color:#4a4a4a}
+.link-col{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:10.5px;color:#7a7a7a;font-family:var(--mono);padding-top:26px}
+.flow{width:100%;height:2px;position:relative;background:linear-gradient(90deg,#333,#333) center/100% 1px no-repeat}
+.flow::after{content:"";position:absolute;top:-2px;width:22px;height:5px;border-radius:9px;background:#fff;filter:blur(1px);animation:flow 2.2s linear infinite}
+.flow.rev::after{animation-direction:reverse}
+@keyframes flow{from{left:-10%}to{left:100%}}
+.notes{margin-top:88px;display:grid;grid-template-columns:repeat(3,1fr);gap:56px;border-top:1px solid #1d1d1d;padding-top:44px}
+.notes h4{font-size:16px;font-weight:600}
+.notes p{margin-top:12px;font-size:14px;color:#9a9a9a;line-height:1.65}
+
+/* developer */
+.dev{background:var(--paper)}
+.two{display:grid;grid-template-columns:1fr 1.1fr;gap:72px;align-items:center}
+.term{background:#0b0b0b;color:#e8e8e8;border-radius:20px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5);overflow:hidden}
+.term-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #1c1c1c;font-family:var(--mono);font-size:11.5px;color:#8a8a8a}
+.tabs{display:flex;gap:6px;padding:14px 18px 0}
+.tab{height:30px;padding:0 13px;border-radius:99px;font-size:12.5px;color:#8a8a8a;transition:background .25s,color .25s}
+.tab[aria-pressed=true]{background:#232323;color:#fff}
+.tab:hover{color:#fff}
+.tabs .copy{margin-left:auto}
+pre{margin:14px 18px;padding:18px;background:#141414;border-radius:12px;font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow:auto;white-space:pre;min-height:120px;color:#d6d6d6}
+pre .c{color:#6b6b6b}
+.term-f{display:flex;align-items:center;gap:14px;padding:0 18px 18px}
+.term-f .btn-sm{background:#fff;color:#000}
+.term-f .btn-sm[disabled]{opacity:.5}
+.out{font-family:var(--mono);font-size:12.5px;color:#9a9a9a}
+.out b{color:#fff;font-weight:500}
+.dev-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;align-items:center}
+
+/* feed */
+.feed{background:#fff}
+.feed-card{border-radius:22px;box-shadow:0 0 0 1px var(--mist) inset;overflow:hidden;background:#fff}
+.feed-h{display:grid;grid-template-columns:1.2fr 1fr 1fr .8fr;padding:14px 22px;font-size:11.5px;color:var(--smoke);font-family:var(--mono);border-bottom:1px solid var(--mist);background:var(--fog)}
+.row{display:grid;grid-template-columns:1.2fr 1fr 1fr .8fr;padding:16px 22px;border-bottom:1px solid var(--fog);font-size:14px;align-items:center;animation:rowin .7s var(--ease)}
+.row:last-child{border-bottom:0}
+@keyframes rowin{from{background:#f0fdf4;opacity:0;transform:translateY(-8px)}to{background:transparent;opacity:1;transform:none}}
+.row .bn{font-family:var(--display);font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.row .bn i{width:8px;height:8px;border-radius:2px;background:#000;transform:rotate(45deg)}
+.row .mono{font-size:12.5px}
+.row .age{color:var(--smoke);font-size:12.5px;text-align:right}
+.bar{height:4px;border-radius:9px;background:var(--mist);overflow:hidden;margin-top:6px;max-width:120px}
+.bar i{display:block;height:100%;background:#000;border-radius:9px;transition:width .6s var(--ease)}
+.empty{padding:40px 22px;color:var(--smoke);font-size:14px;text-align:center}
+
+/* gas */
+.gas{background:var(--paper)}
+.gas-box{background:#fff;border-radius:22px;padding:34px;box-shadow:0 0 0 1px var(--mist) inset}
+.gas-box .lab{font-family:var(--mono);font-size:11px;color:var(--smoke);letter-spacing:.06em;text-transform:uppercase}
+.big-num{margin-top:14px;font-family:var(--display);font-weight:600;font-size:clamp(36px,4vw,54px);letter-spacing:-.05em;line-height:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big-num small{font-size:16px;color:var(--smoke);letter-spacing:0;font-weight:500}
+.split{display:grid;grid-template-columns:1fr 1fr;margin-top:28px;border-top:1px solid var(--mist)}
+.split div{padding-top:18px;font-size:12.5px;color:var(--smoke)}
+.split strong{display:block;color:#000;font-family:var(--mono);font-weight:500;font-size:14px;margin-top:4px}
+.gas-box .foot{margin-top:20px;font-size:12px;color:var(--ash)}
+
+/* tools */
+.tools{background:#fff}
+.tool-grid{margin-top:56px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tool{border-radius:20px;padding:24px;background:var(--fog);box-shadow:0 0 0 1px var(--mist) inset;min-height:210px;display:flex;flex-direction:column;transition:background .35s,color .35s,transform .5s var(--ease);position:relative}
+.tool:hover{background:#000;color:#fff;transform:translateY(-4px)}
+.tool .ti{width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--mist) inset;display:grid;place-items:center;transition:background .35s}
+.tool:hover .ti{background:#1c1c1c;box-shadow:none}
+.tool .ti svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+.tool h4{margin-top:auto;font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+.tool p{margin-top:8px;font-size:13.5px;color:var(--smoke);line-height:1.55;transition:color .35s}
+.tool:hover p{color:#a8a8a8}
+.tool .badge{position:absolute;top:24px;right:24px;font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:99px;box-shadow:0 0 0 1px var(--hair) inset;color:var(--smoke)}
+.tool:hover .badge{box-shadow:0 0 0 1px #333 inset;color:#a8a8a8}
+
+/* faq */
+.faq{background:var(--paper)}
+.faq-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:72px}
+.fq{border-top:1px solid var(--hair)}
+.fq:last-child{border-bottom:1px solid var(--hair)}
+.fq button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;padding:22px 0;font-size:16px;font-weight:500}
+.fq .pl{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px var(--hair) inset;display:grid;place-items:center;flex:none;transition:transform .5s var(--ease),background .3s,color .3s;background:#fff}
+.fq.open .pl{transform:rotate(45deg);background:#000;color:#fff}
+.fq .a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.fq.open .a{grid-template-rows:1fr}
+.fq .a > div{overflow:hidden}
+.fq .a p{padding:0 50px 24px 0;font-size:14.5px;color:#3a3a3a;line-height:1.7}
+
+/* cta / footer */
+.cta{padding:0 0 0;background:var(--paper)}
+.cta-card{background:#000;color:#fff;border-radius:40px 40px 40px 40px;padding:84px 64px 54px;position:relative;overflow:hidden}
+.cta-card::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 120% at 100% 0%,#262626 0%,transparent 55%)}
+.cta-in{position:relative;display:grid;grid-template-columns:1.3fr 1fr;gap:56px}
+.cta h2{font-family:var(--display);font-weight:600;font-size:clamp(46px,6vw,86px);letter-spacing:-.06em;line-height:.95}
+.cta p{margin-top:22px;max-width:480px;color:#a8a8a8;font-size:15px;line-height:1.65}
+.cta .btn{margin-top:30px}
+.fcols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font-size:14.5px}
+.fcols h6{font-size:11.5px;color:#6b6b6b;font-weight:500;margin-bottom:14px}
+.fcols a{display:block;padding:5px 0;color:#d6d6d6;transition:color .2s}
+.fcols a:hover{color:#fff}
+.fcols a .ext{font-size:10px;color:#6b6b6b;margin-left:3px}
+.cta-bottom{position:relative;margin-top:80px;padding-top:26px;border-top:1px solid #1f1f1f;display:flex;justify-content:space-between;gap:20px;font-size:12.5px;color:#6b6b6b}
+.mega{padding:110px 0 60px;text-align:center;position:relative;overflow:hidden;background:var(--paper)}
+.mega .ghost{position:absolute;left:50%;top:44%;width:760px;transform:translate(-50%,-50%) rotate(-18deg);opacity:.11}
+.mega .word{position:relative;display:inline-flex;align-items:center;gap:22px;font-family:var(--display);font-weight:700;font-size:clamp(64px,10vw,150px);letter-spacing:-.07em;line-height:1}
+.mega .word svg{width:clamp(70px,10vw,150px);height:auto}
+.mega p{position:relative;margin:34px auto 0;max-width:560px;font-size:12px;color:var(--smoke);line-height:1.7}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:#000;color:#fff;padding:11px 18px;border-radius:99px;font-size:13.5px;opacity:0;transition:opacity .3s,transform .45s var(--ease);z-index:100;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.mob{display:none}
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .ticker{grid-template-columns:repeat(3,1fr)}
+  .tk:nth-child(6n){border-right:1px solid rgba(0,0,0,.07)}.tk:nth-child(3n){border-right:0}
+  .tk:nth-child(n+7){border-bottom:1px solid rgba(0,0,0,.07)}.tk:nth-child(n+10){border-bottom:0}
+  .net-card{grid-template-columns:1fr}
+  .net-col{border-right:0;border-bottom:1px solid var(--mist)}
+  .tool-grid{grid-template-columns:repeat(2,1fr)}
+  .arch{grid-template-columns:1fr;gap:6px}
+  .link-col{flex-direction:row;padding:6px 0 14px;justify-content:flex-start}
+  .link-col .flow{width:90px;transform:rotate(90deg);margin:18px -14px}
+}
+@media (max-width:860px){
+  .wrap{padding:0 20px}
+  .nav-in{padding:0 20px}
+  .nav-links,.status{display:none}
+  .nav .btn-sm{display:none}
+  .burger{display:flex}
+  .mob{position:fixed;inset:0;z-index:49;background:var(--paper);padding:110px 24px 24px;display:flex;flex-direction:column;gap:6px;opacity:0;pointer-events:none;transition:opacity .35s}
+  .mob.open{opacity:1;pointer-events:auto}
+  .mob a{font-family:var(--display);font-weight:600;font-size:38px;letter-spacing:-.04em;padding:6px 0;border-bottom:1px solid var(--mist)}
+  .hero{padding-top:96px}
+  .hero p.lead{font-size:17px}
+  .hero .ctas{flex-direction:column;align-items:stretch}
+  .hero .ctas .btn{justify-content:center}
+  .ticker{grid-template-columns:repeat(2,1fr)}
+  .tk:nth-child(3n){border-right:1px solid rgba(0,0,0,.07)}.tk:nth-child(2n){border-right:0}
+  .tk:nth-child(n+10){border-bottom:1px solid rgba(0,0,0,.07)}.tk:nth-child(n+11){border-bottom:0}
+  .sec{padding:96px 0}
+  .pa-grid,.two,.faq-grid,.cta-in{grid-template-columns:1fr;gap:40px}
+  .pa-left{border-right:0;padding-right:0}
+  .answer{position:relative;top:0;min-height:460px}
+  .step-grid{grid-template-columns:1fr}
+  .stp.big{grid-row:auto;min-height:420px}.stp.wide{grid-column:auto}
+  .arch-top svg{display:none}
+  .notes{grid-template-columns:1fr;gap:30px}
+  .tool-grid{grid-template-columns:1fr}
+  .feed-h,.row{grid-template-columns:1fr 1fr .8fr}
+  .feed-h span:nth-child(3),.row > :nth-child(3){display:none}
+  .cta-card{padding:56px 26px 34px;border-radius:28px}
+  .fcols{grid-template-columns:1fr 1fr}
+  .cta-bottom{flex-direction:column}
+  .chips{grid-template-columns:1fr}
+  .answer .stats strong{font-size:18px}
+  .kv{grid-template-columns:1fr auto}.kv .m{display:none}
+  .link-col{display:none}
+  #gl{opacity:.55}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.hero h1 .ch{transform:none}.hero p.lead,.chip-row,.hero .ctas,.ticker{opacity:1}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 48 48">
+      <g transform="rotate(-24 24 24)" fill="none">
+        <path d="M3.5 24 A20.5 6.6 0 0 1 44.5 24" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="11.2" fill="currentColor"/>
+        <path d="M3.5 24 A20.5 6.6 0 0 0 44.5 24" stroke="var(--logo-bg,#f2f2f2)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M3.5 24 A20.5 6.6 0 0 0 44.5 24" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M6 26.2 A20.5 6.6 0 0 0 42 26.2" stroke="var(--logo-bg,#f2f2f2)" stroke-width="1.1" stroke-dasharray="0.7 1.5"/>
+      </g>
+    </symbol>
+    <symbol id="planet-line" viewBox="0 0 400 400">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <ellipse cx="200" cy="200" rx="190" ry="58"/>
+        <ellipse cx="200" cy="200" rx="168" ry="48" stroke-width="1" stroke-dasharray="2 5"/>
+        <path d="M95 175 A105 105 0 1 1 305 175" fill="currentColor" fill-opacity="0"/>
+        <circle cx="200" cy="200" r="105"/>
+        <ellipse cx="200" cy="200" rx="105" ry="30" stroke-width="1" opacity=".5"/>
+        <ellipse cx="200" cy="200" rx="40" ry="105" stroke-width="1" opacity=".5"/>
+      </g>
+    </symbol>
+    <symbol id="arr" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ext" viewBox="0 0 16 16"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a href="#top" class="brand" aria-label="Spacexium home"><svg><use href="#logo"/></svg>spacexium</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#network">Network</a>
+      <a href="#how">How it works</a>
+      <a href="#build">Build</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <div class="nav-right">
+      <div class="status"><span class="dot" id="navDot"></span><span>Elysium parent<b id="navBlock">connecting…</b></span></div>
+      <a href="#build" class="btn btn-dark btn-sm"><span class="lbl"><span>Start building</span><span>Start building</span></span></a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 5h12M2 11h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="mob" id="mob">
+  <a href="#network">Network</a><a href="#how">How it works</a><a href="#build">Build</a><a href="#questions">Questions</a>
+</div>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="top">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1 id="heroTitle"><span class="line">Execution</span><span class="line">for the agent</span><span class="line">economy.</span></h1>
+    <p class="lead">Spacexium is an equity-powered execution layer for autonomous agents. Every agent runs with its own treasury, its own keys and its own limits, and every transaction settles on Elysium. An independent EVM L3, built to be inspected.</p>
+    <div class="chip-row">
+      <span class="chip"><b>$SPACEXIUM</b><span class="ca">CA · soon</span><span class="tag">Project token</span></span>
+      <span class="chip"><b>XIUM</b><span class="ca">native gas</span><span class="tag">L3</span></span>
+    </div>
+    <div class="ctas">
+      <a href="#network" class="btn btn-dark"><span class="lbl"><span>Explore the network</span><span>Explore the network</span></span><svg class="arrow"><use href="#arr"/></svg></a>
+      <a href="#build" class="btn btn-light"><span class="lbl"><span>Make your first call</span><span>Make your first call</span></span></a>
+    </div>
+
+    <div class="ticker" id="ticker">
+      <div class="tk"><div class="tk-h"><span class="ic"><i>E</i>Elysium block</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-block"><span class="s">—</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i>⏱</i>Block time</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-time"><span class="s">—</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i>G</i>Gas price</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-gas"><span class="s">—</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i>T</i>Txs / block</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-txs"><span class="s">—</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i>%</i>Gas used</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-used"><span class="s">—</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i>H</i>Transfer cost</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-cost"><span class="s">—</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i class="l">S</i>Chain ID</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="s">99901&thinsp;</span><span class="b">0077</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i class="l">S</i>Native gas</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="b">XIUM</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i class="l">S</i>Parent</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="s">Elysium ·&nbsp;</span><span class="b">99901</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i class="l">S</i>Data posted</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="b">Batches</span><span class="u">to Elysium</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i class="l">S</i>Agent keys</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="b">Scoped</span><span class="u">session keys</span></div></div>
+      <div class="tk"><div class="tk-h"><span class="ic"><i class="l">S</i>Mainnet</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="b">Soon</span><span class="u">in build</span></div></div>
+    </div>
+    <div class="hero-foot"></div>
+  </div>
+</section>
+
+<!-- PROBLEM / ANSWER -->
+<section class="pa sec" id="network">
+  <div class="wrap pa-grid">
+    <div class="pa-left">
+      <div class="eyebrow reveal">The problem</div>
+      <h2 class="h2 reveal d1">Agents that move money <span class="g">raise tough</span> questions.</h2>
+      <div class="qs" id="qs">
+        <button class="q reveal" data-i="1"><span class="n">01</span><span class="t">Who holds the capital an agent trades with?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Non-custodial agent vaults</span><span>Non-custodial agent vaults</span><span>Non-custodial agent vaults</span></span></button>
+        <button class="q reveal" data-i="2"><span class="n">02</span><span class="t">Who decides what an agent is allowed to sign?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Scoped session keys</span><span>Scoped session keys</span><span>Scoped session keys</span></span></button>
+        <button class="q reveal" data-i="3"><span class="n">03</span><span class="t">Who pays for an agent's work, and who earns from it?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Equity-powered gas</span><span>Equity-powered gas</span><span>Equity-powered gas</span></span></button>
+        <button class="q reveal" data-i="4"><span class="n">04</span><span class="t">What happens when an agent goes off script?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Hard limits and a kill switch</span><span>Hard limits and a kill switch</span><span>Hard limits and a kill switch</span></span></button>
+        <button class="q reveal" data-i="5"><span class="n">05</span><span class="t">Can anyone check what an agent actually did?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Receipts settled on Elysium</span><span>Receipts settled on Elysium</span><span>Receipts settled on Elysium</span></span></button>
+      </div>
+    </div>
+    <div class="answer reveal d2">
+      <svg class="ring-art" style="color:#fff"><use href="#planet-line"/></svg>
+      <div class="ey" id="ansEy">The answer</div>
+      <div class="body swap" id="ansBody">
+        <h3>Spacexium answers every one <span class="g">before an agent signs.</span></h3>
+        <p>Each agent runs from an open-source vault on Spacexium, never with us. Its keys are scoped by the owner, its gas is funded by its own <b>equity treasury</b>, and every batch it produces is <b>posted to Elysium</b> where anyone can verify it.</p>
+      </div>
+      <div class="stats">
+        <div>Settles on<strong>Elysium</strong></div>
+        <div>Chain ID<strong>999010077</strong></div>
+        <div>Gas token<strong>XIUM</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NETWORK TABLE -->
+<section class="net sec">
+  <div class="wrap">
+    <div class="eyebrow reveal">The network</div>
+    <h2 class="h2 reveal d1">One chain for agents. <br><span class="g">Many rails on the way.</span></h2>
+    <p class="sub reveal d2">Spacexium starts with the base every agent needs: an EVM it already speaks, a cheap place to execute and a parent chain to settle on. Agent rails come next, then the ecosystem built on them.</p>
+    <div class="net-card reveal d2">
+      <div class="net-col">
+        <h4><span class="dot on"></span>Network identity</h4>
+        <div class="kv"><span class="k">Chain ID</span><span class="m">Spacexium L3</span><span class="v copyable" data-copy="999010077">999010077</span></div>
+        <div class="kv"><span class="k">Gas currency</span><span class="m">Native on L3</span><span class="v">XIUM</span></div>
+        <div class="kv"><span class="k">Settles on</span><span class="m">Parent chain</span><span class="v">Elysium · 99901</span></div>
+        <div class="kv"><span class="k">Parent gas</span><span class="m">Paid on Elysium</span><span class="v">HYPE</span></div>
+        <div class="kv"><span class="k">Parent RPC</span><span class="m">Public, free</span><span class="v copyable" data-copy="https://rpc.elysium.kinetiq.xyz">rpc.elysium.kinetiq.xyz</span></div>
+        <div class="kv"><span class="k">Execution</span><span class="m">EVM equivalent</span><span class="v">Solidity · Vyper</span></div>
+        <p class="net-note">Click a value to copy it.</p>
+      </div>
+      <div class="net-col">
+        <h4>Next: agent rails</h4>
+        <div class="chips">
+          <span><i class="bullet"></i>Agent vaults <em>v1</em></span>
+          <span><i class="bullet"></i>Session keys <em>v1</em></span>
+          <span><i class="bullet"></i>Spend limits <em>v1</em></span>
+          <span><i class="bullet"></i>Equity treasury <em>v1</em></span>
+          <span><i class="bullet"></i>Gas paymaster <em>v1</em></span>
+          <span><i class="bullet"></i>Kill switch <em>v1</em></span>
+          <span><i class="bullet"></i>Agent registry <em>v2</em></span>
+          <span><i class="bullet"></i>Pay-per-call <em>v2</em></span>
+          <span><i class="bullet"></i>Revenue split <em>v2</em></span>
+          <span><i class="bullet"></i>Bridge to Elysium <em>v2</em></span>
+        </div>
+        <p class="net-note">Rails ship in order. Each one is published with its contract source.</p>
+      </div>
+      <div class="net-col">
+        <h4>Then: the ecosystem</h4>
+        <div class="chips sm">
+          <span>Trading agents</span><span>Research agents</span><span>Market makers</span><span>Data oracles</span><span>Launch agents</span><span>Treasury bots</span><span>Social agents</span><span>Indexers</span><span>Explorers</span><span>Wallets</span>
+        </div>
+        <p class="net-note">Building an agent? Bring your EVM tools; nothing new to learn.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="steps sec" id="how">
+  <div class="wrap">
+    <div class="eyebrow reveal">Execution &amp; settlement</div>
+    <h2 class="h2 reveal d1">From signature to settlement<br><span class="g">in four steps.</span></h2>
+    <p class="sub reveal d2">No new language, no new wallet. An agent signs like any EVM account, Spacexium executes it, and Elysium keeps the record.</p>
+    <div class="step-grid">
+      <article class="stp big reveal">
+        <svg class="ghost-planet" style="color:#fff"><use href="#planet-line"/></svg>
+        <span class="num">1</span>
+        <h3>Sign</h3>
+        <p>The agent's session key signs the destination, the amount and the network fee. Anything outside the limits its owner set is refused before it reaches the chain.</p>
+      </article>
+      <article class="stp reveal d1">
+        <svg class="ghost" viewBox="0 0 48 48"><path d="M8 34l10-10 8 8 14-16"/><path d="M32 16h8v8"/></svg>
+        <span class="num">2</span>
+        <h3>Execute</h3>
+        <p>The sequencer includes the transaction on Spacexium. Gas is paid in XIUM from the agent's equity treasury.</p>
+      </article>
+      <article class="stp reveal d2">
+        <svg class="ghost" viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="8" rx="2"/><rect x="8" y="22" width="32" height="8" rx="2"/><rect x="8" y="34" width="32" height="6" rx="2"/></svg>
+        <span class="num">3</span>
+        <h3>Publish</h3>
+        <p>Transaction data is compressed into batches and posted to Elysium, so the history never depends on us.</p>
+      </article>
+      <article class="stp wide reveal d3">
+        <svg class="ghost" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><path d="M16 24l6 6 11-12"/></svg>
+        <span class="num">4</span>
+        <h3>Confirm</h3>
+        <p>A matching assertion is confirmed on Elysium. Inclusion on Spacexium and final settlement on the parent are separate stages, and the explorer shows both.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="dark sec">
+  <div class="wrap">
+    <div class="arch-top">
+      <div>
+        <div class="eyebrow reveal" style="color:#8a8a8a">Architecture</div>
+        <h2 class="h2 reveal d1">Executed on Spacexium.<br><span class="g">Settled on Elysium.</span></h2>
+        <p class="sub reveal d2">Agents run where execution is cheap. Their history lands where it is permanent. Equity sits in the middle and pays for both.</p>
+      </div>
+      <svg viewBox="0 0 400 400" style="color:#fff" aria-hidden="true"><use href="#planet-line"/></svg>
+    </div>
+    <div class="arch">
+      <div class="arch-col reveal">
+        <h5>The agent</h5>
+        <div class="node"><div class="nt"><i><svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="9" rx="2"/><path d="M10 8.5h2"/></svg></i>Owner wallet</div><p>Deploys the agent, funds its vault and sets the limits it can never exceed.</p></div>
+        <div class="node"><div class="nt"><i><svg viewBox="0 0 16 16"><circle cx="6" cy="8" r="3"/><path d="M9 8h5M12 8v2"/></svg></i>Session key</div><p>A narrow key the agent signs with: allowed contracts, daily cap, expiry.</p></div>
+      </div>
+      <div class="link-col reveal d1"><div class="flow"></div>signed txs<div class="flow rev"></div>receipts</div>
+      <div class="arch-col reveal d2">
+        <h5>On Spacexium · L3</h5>
+        <div class="node w"><div class="nt"><i><svg viewBox="0 0 16 16"><path d="M3 3h10v10H3z"/><path d="M6 6h4M6 9h4"/></svg></i>Agent vault</div><p>Holds capital, checks every call against its policy, settles in the open. Non-custodial, open source.</p></div>
+        <div class="node"><div class="nt"><i><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></i>Equity treasury</div><p>Shares in the agent fund its gas through the paymaster. Revenue flows back to holders.</p></div>
+      </div>
+      <div class="link-col reveal d3"><div class="flow"></div>batches<div class="flow rev"></div>assertions</div>
+      <div class="arch-col reveal d4">
+        <h5>On Elysium · 99901</h5>
+        <div class="node"><div class="nt"><i><svg viewBox="0 0 16 16"><path d="M2 5l6-3 6 3-6 3z"/><path d="M2 8l6 3 6-3M2 11l6 3 6-3"/></svg></i>Batch inbox</div><p>Receives Spacexium's transaction data. Anyone can rebuild the L3 state from it.</p></div>
+        <div class="node"><div class="nt"><i><svg viewBox="0 0 16 16"><path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z"/></svg></i>Rollup contracts</div><p>Confirm assertions, run the bridge and pay out withdrawals once final.</p></div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="reveal"><h4>Policies before signatures</h4><p>An agent cannot move more than its cap, call a contract off its list or act after its key expires. The vault rejects it, not a server.</p></div>
+      <div class="reveal d1"><h4>Equity, not credit cards</h4><p>An agent's gas is paid from the treasury its shareholders fund. Holders see every transaction it pays for, and earn from the revenue it brings back.</p></div>
+      <div class="reveal d2"><h4>Nothing custodial</h4><p>No one, including us, can move an agent's capital. The owner can pause or revoke a key in one transaction, and withdrawals keep working.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEVELOPER -->
+<section class="dev sec" id="build">
+  <div class="wrap two">
+    <div>
+      <div class="eyebrow reveal">Developer access</div>
+      <h2 class="h2 reveal d1">Make your<br><span class="g">first call.</span></h2>
+      <p class="sub reveal d2">Read the latest block with a public RPC call. No wallet required. Until Spacexium's own RPC opens at mainnet, this reads its parent, Elysium, live.</p>
+      <div class="dev-actions reveal d3">
+        <button class="btn btn-dark" id="addNet"><span class="lbl"><span>Add Elysium to wallet</span><span>Add Elysium to wallet</span></span></button>
+        <a class="link" href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Elysium explorer <svg width="13" height="13"><use href="#ext"/></svg></a>
+      </div>
+    </div>
+    <div class="term reveal d2">
+      <div class="term-h"><span>Elysium · parent of Spacexium</span><span>99901</span></div>
+      <div class="tabs">
+        <button class="tab" data-lang="cast" aria-pressed="true">Foundry</button>
+        <button class="tab" data-lang="js" aria-pressed="false">JavaScript</button>
+        <button class="tab" data-lang="viem" aria-pressed="false">viem</button>
+        <button class="tab copy" id="copyCode">Copy</button>
+      </div>
+      <pre id="code"></pre>
+      <div class="term-f">
+        <button class="btn btn-sm" id="runReq"><span class="lbl"><span>Run request</span><span>Run request</span></span></button>
+        <span class="out" id="runOut">Ready.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE FEED -->
+<section class="feed sec">
+  <div class="wrap two" style="align-items:start">
+    <div>
+      <div class="eyebrow reveal">Live receipts</div>
+      <h2 class="h2 reveal d1">Follow the<br><span class="g">parent chain.</span></h2>
+      <p class="sub reveal d2">Every Spacexium batch will land in blocks like these. They stream straight from Elysium's public RPC: no cache, no screenshots.</p>
+      <div class="dev-actions reveal d3"><a class="link" href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Open the explorer <svg width="13" height="13"><use href="#ext"/></svg></a></div>
+    </div>
+    <div class="feed-card reveal d2">
+      <div class="feed-h"><span>Block</span><span>Transactions</span><span>Gas used</span><span style="text-align:right">Age</span></div>
+      <div id="feed"><div class="empty">Connecting to Elysium…</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GAS -->
+<section class="gas sec">
+  <div class="wrap two">
+    <div>
+      <div class="eyebrow reveal">The gas model</div>
+      <h2 class="h2 reveal d1">What a transfer<br><span class="g">costs.</span></h2>
+      <p class="sub reveal d2">Gas on Spacexium covers EVM execution on the L3 and the cost of publishing its data to Elysium. The parent half moves with Elysium's gas price, shown here live.</p>
+    </div>
+    <div class="gas-box reveal d2">
+      <div class="lab">Native transfer on Elysium · live estimate</div>
+      <div class="big-num"><span id="g-total">—</span><small>HYPE</small></div>
+      <div class="split">
+        <div>Gas price<strong id="g-price">—</strong></div>
+        <div>Gas units<strong>21,000</strong></div>
+      </div>
+      <div class="split">
+        <div>Spacexium execution<strong>Paid in XIUM</strong></div>
+        <div>Parent data<strong>Share of a batch</strong></div>
+      </div>
+      <p class="foot">Live parent estimate, not a Spacexium quote. L3 fee quotes publish at mainnet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section class="tools sec">
+  <div class="wrap">
+    <div class="eyebrow reveal">Network access</div>
+    <h2 class="h2 reveal d1">Network tools.</h2>
+    <div class="tool-grid">
+      <a class="tool reveal" href="#build"><span class="badge">soon</span><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 17c3-6 6-9 9-9s6 3 9 9M3 17h18M8 17v-5M16 17v-5"/></svg></span><h4>Bridge</h4><p>Move XIUM and assets between Elysium and Spacexium.</p></a>
+      <a class="tool reveal d1" href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener"><span class="badge">live</span><span class="ti"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><h4>Explorer <svg width="14" height="14"><use href="#ext"/></svg></h4><p>Look up Elysium blocks, fees and receipts today.</p></a>
+      <a class="tool reveal d2" href="#build"><span class="badge">live</span><span class="ti"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span><h4>Developers</h4><p>Connect Foundry, viem or ethers to the RPC.</p></a>
+      <a class="tool reveal d3" href="#questions"><span class="badge">soon</span><span class="ti"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg></span><h4>Agent registry</h4><p>Discover agents on Spacexium, or list your own.</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq sec" id="questions">
+  <div class="wrap faq-grid">
+    <div>
+      <div class="eyebrow reveal">A few details</div>
+      <h2 class="h2 reveal d1">Questions<br>people ask first.</h2>
+    </div>
+    <div class="reveal d2" id="faq">
+      <div class="fq open"><button aria-expanded="true">What does "equity-powered" mean?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Each agent on Spacexium has an equity treasury: shares that holders fund. That treasury pays the agent's gas through a paymaster, and the revenue the agent earns flows back to its holders. The agent works on capital it was given, not on a card attached to a server.</p></div></div></div>
+      <div class="fq"><button aria-expanded="false">What pays for gas?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Transactions on Spacexium use native XIUM. Transactions on Elysium use HYPE. Part of every Spacexium fee covers posting its data to Elysium.</p></div></div></div>
+      <div class="fq"><button aria-expanded="false">Why an L3 on Elysium?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Agents make many small transactions. An L3 gives them cheap, dedicated block space with rules designed for them, while Elysium keeps the history and the settlement. Developers keep the EVM tools they already use.</p></div></div></div>
+      <div class="fq"><button aria-expanded="false">Is Spacexium live?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Spacexium is in build and its mainnet opens soon. Everything marked live on this page reads Elysium, its parent chain, in real time. Values marked L3 are the network's specification.</p></div></div></div>
+      <div class="fq"><button aria-expanded="false">Is there a token?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Two distinct assets. $SPACEXIUM is the project token, the community layer. XIUM is the native gas of the Spacexium chain. The contract address is published only on this site and the official X account.</p></div></div></div>
+      <div class="fq"><button aria-expanded="false">Can an agent drain its owner?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>No. An agent signs with a session key limited to the contracts, amounts and time window its owner chose. The vault enforces those limits on chain, and the owner can revoke the key in one transaction.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-card reveal">
+      <div class="cta-in">
+        <div>
+          <h2>The agents are<br>clocking in.</h2>
+          <p>Spacexium is building in the open on Elysium. Read the parent chain live today, wire up your tools, and be ready when mainnet opens.</p>
+          <a href="#build" class="btn btn-white"><span class="lbl"><span>Start building</span><span>Start building</span></span><svg class="arrow"><use href="#arr"/></svg></a>
+        </div>
+        <div class="fcols">
+          <div><h6>Network</h6><a href="#network">Overview</a><a href="#how">How it works</a><a href="#questions">Questions</a></div>
+          <div><h6>Build</h6><a href="#build">Quickstart</a><a href="#build">RPC</a><a href="#network">Chain identity</a></div>
+          <div><h6>Elysium</h6><a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">Elysium<span class="ext">↗</span></a><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Explorer<span class="ext">↗</span></a><a href="https://x.com" target="_blank" rel="noopener">X<span class="ext">↗</span></a></div>
+        </div>
+      </div>
+      <div class="cta-bottom"><span>Spacexium — an independent EVM L3 on Elysium.</span><span>Equity-powered execution for the agent economy.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="mega" aria-label="Spacexium">
+  <svg class="ghost"><use href="#planet-line"/></svg>
+  <div class="word"><svg><use href="#logo"/></svg>spacexium</div>
+  <p>Spacexium is software in development. Its contracts have not been audited and its mainnet is not yet open. Live figures on this page come from Elysium's public RPC. Nothing on this site is investment advice.</p>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- UI ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const toastEl=$('#toast');let tt;
+function notify(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),1800)}
+async function copy(t,label){try{await navigator.clipboard.writeText(t);notify(label||'Copied')}catch{notify('Select the text to copy it.')}}
+
+// hero letters
+(()=>{const h=$('#heroTitle');let d=0;h.querySelectorAll('.line').forEach(l=>{const w=l.textContent;l.textContent='';[...w].forEach(c=>{const s=document.createElement('span');s.className='ch';s.textContent=c===' '?' ':c;s.style.animationDelay=(0.15+d*0.022)+'s';d++;l.appendChild(s)})})})();
+
+// nav pill
+const nav=$('#nav');const onScroll=()=>nav.classList.toggle('pill',scrollY>60);addEventListener('scroll',onScroll,{passive:true});onScroll();
+const mob=$('#mob'),burger=$('#burger');
+burger.onclick=()=>{const o=mob.classList.toggle('open');burger.setAttribute('aria-expanded',o)};
+mob.querySelectorAll('a').forEach(a=>a.onclick=()=>{mob.classList.remove('open');burger.setAttribute('aria-expanded','false')});
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+$$('.reveal').forEach(el=>io.observe(el));
+
+// problem / answer
+const answers={
+ 0:{ey:'The answer',h:'Spacexium answers every one <span class="g">before an agent signs.</span>',p:'Each agent runs from an open-source vault on Spacexium, never with us. Its keys are scoped by the owner, its gas is funded by its own <b>equity treasury</b>, and every batch it produces is <b>posted to Elysium</b> where anyone can verify it.'},
+ 1:{ey:'01 · The answer',h:'Non-custodial <span class="g">agent vaults.</span>',p:'An agent\'s capital sits in its <b>vault contract on Spacexium</b>, not with us and not on a server. No one can move it outside the vault\'s policy, and the owner can <b>withdraw at any moment</b>.'},
+ 2:{ey:'02 · The answer',h:'Scoped <span class="g">session keys.</span>',p:'The agent never holds the owner\'s key. It signs with a <b>session key</b> limited to a list of contracts, a <b>daily cap</b> and an expiry. Anything outside that scope is rejected by the vault itself.'},
+ 3:{ey:'03 · The answer',h:'Equity-powered <span class="g">gas.</span>',p:'Holders fund an agent\'s <b>equity treasury</b>. A paymaster draws XIUM from it for every transaction the agent sends, and the revenue the agent earns <b>flows back to holders</b>. Every payment is on chain.'},
+ 4:{ey:'04 · The answer',h:'Hard limits <span class="g">and a kill switch.</span>',p:'Limits are enforced by contract, not by the agent\'s good behaviour. The owner can <b>pause the agent</b> or <b>revoke its key</b> in one transaction, and withdrawals keep working while it is paused.'},
+ 5:{ey:'05 · The answer',h:'Receipts settled <span class="g">on Elysium.</span>',p:'Spacexium posts its transaction data in <b>batches to Elysium</b>. Anyone can rebuild an agent\'s history from the parent chain, and the explorer shows <b>inclusion and settlement</b> as separate stages.'}
+};
+let cur=0;const ab=$('#ansBody'),ae=$('#ansEy');
+function setAns(i){if(i===cur)i=0;cur=i;$$('.q').forEach(q=>q.setAttribute('aria-pressed',String(+q.dataset.i===i)));ab.classList.add('out');setTimeout(()=>{const a=answers[i];ae.textContent=a.ey;ab.innerHTML=`<h3>${a.h}</h3><p>${a.p}</p>`;ab.classList.remove('out')},300)}
+$$('.q').forEach(q=>q.onclick=()=>setAns(+q.dataset.i));
+
+// faq
+$$('.fq').forEach(f=>f.querySelector('button').onclick=()=>{const o=!f.classList.contains('open');$$('.fq').forEach(x=>{x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false')});if(o){f.classList.add('open');f.querySelector('button').setAttribute('aria-expanded','true')}});
+
+// copyables
+$$('[data-copy]').forEach(el=>el.onclick=()=>copy(el.dataset.copy,'Copied '+el.dataset.copy));
+
+/* ---------- Elysium live data ---------- */
+const ELYSIUM={id:99901,rpc:'https://rpc.elysium.kinetiq.xyz',explorer:'https://elysium.kinetiq.xyz/explorer'};
+const RPCS=['/api/rpc',ELYSIUM.rpc];let good=null;
+async function rpc(method,params=[]){
+  const order=good===null?[0,1]:[good,1-good];
+  for(const i of order){
+    if(i===0&&location.protocol==='file:')continue;
+    try{const r=await fetch(RPCS[i],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(8000)});
+      if(!r.ok)throw 0;const j=await r.json();if(j.error||j.result===undefined||j.result===null)throw 0;good=i;return j.result}catch(e){}
+  }
+  throw new Error('rpc unavailable');
+}
+const hex=h=>Number(BigInt(h));
+const fmtInt=n=>n.toLocaleString('en-US');
+function splitNum(el,str,unit){ // monetas-style price: small head, big digits, superscript last digit
+  const prev=el.dataset.v;el.dataset.v=str;
+  const head=str.slice(0,-3),big=str.slice(-3,-1),sup=str.slice(-1);
+  el.innerHTML=(head?`<span class="s">${head}</span>`:'')+`<span class="b">${big}</span><span class="p">${sup}</span>`+(unit?`<span class="u">${unit}</span>`:'');
+  if(prev&&prev!==str){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+}
+function plain(el,big,unit){const prev=el.dataset.v;el.dataset.v=big;el.innerHTML=`<span class="b">${big}</span>`+(unit?`<span class="u">${unit}</span>`:'');if(prev&&prev!==big){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
+function sig(x,n=3){if(!isFinite(x)||x===0)return '0';const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(x))));return x.toFixed(Math.min(d,18))}
+
+let last=null,blockTime=null,blocks=[],gasWei=null,fails=0;
+async function initTime(n){try{const back=Math.min(60,n);const [a,b]=await Promise.all([rpc('eth_getBlockByNumber',['0x'+n.toString(16),false]),rpc('eth_getBlockByNumber',['0x'+(n-back).toString(16),false])]);blockTime=(hex(a.timestamp)-hex(b.timestamp))/back}catch{}}
+async function tick(){
+  try{
+    const [bnH,gpH]=await Promise.all([rpc('eth_blockNumber'),rpc('eth_gasPrice')]);
+    const bn=hex(bnH);gasWei=Number(BigInt(gpH));fails=0;
+    $('#navDot').classList.add('on');$('#navBlock').textContent='#'+fmtInt(bn);
+    if(blockTime===null)initTime(bn);
+    splitNum($('#t-block'),fmtInt(bn));
+    const gwei=gasWei/1e9;plain($('#t-gas'),sig(gwei,3),'gwei');
+    const cost=gasWei*21000/1e18;plain($('#t-cost'),sig(cost,2),'HYPE');
+    $('#g-total').textContent=sig(cost,3);$('#g-price').textContent=sig(gwei,4)+' gwei';
+    if(blockTime!==null)plain($('#t-time'),blockTime<10?blockTime.toFixed(2):blockTime.toFixed(1),'s');
+    if(last===null||bn>last){
+      const from=last===null?bn-5:Math.max(last+1,bn-5);
+      const nums=[];for(let n=from;n<=bn;n++)nums.push(n);
+      const got=(await Promise.all(nums.map(n=>rpc('eth_getBlockByNumber',['0x'+n.toString(16),false]).catch(()=>null)))).filter(Boolean);
+      for(const b of got)blocks.unshift({n:hex(b.number),tx:b.transactions.length,used:hex(b.gasUsed),limit:hex(b.gasLimit),ts:hex(b.timestamp),fresh:last!==null});
+      blocks.sort((a,b)=>b.n-a.n);blocks=blocks.filter((b,i,arr)=>arr.findIndex(x=>x.n===b.n)===i).slice(0,7);
+      last=bn;const top=blocks[0];
+      if(top){plain($('#t-txs'),String(top.tx),top.tx===1?'tx':'txs');plain($('#t-used'),(top.limit?top.used/top.limit*100:0).toFixed(2),'%')}
+      renderFeed();
+    }
+  }catch(e){
+    fails++;if(fails>=2){$('#navDot').classList.remove('on');$('#navBlock').textContent='reconnecting…';if(!blocks.length)$('#feed').innerHTML='<div class="empty">Elysium RPC unavailable. Retrying…</div>'}
+  }
+}
+function age(ts){const s=Math.max(0,Math.round(Date.now()/1000-ts));return s<60?s+'s ago':Math.floor(s/60)+'m ago'}
+function renderFeed(){
+  const f=$('#feed');if(!blocks.length)return;
+  const shown=new Set([...f.querySelectorAll('.row')].map(r=>+r.dataset.n));
+  f.innerHTML=blocks.map(b=>{const pct=b.limit?b.used/b.limit*100:0;return `<div class="row" data-n="${b.n}" style="${shown.has(b.n)?'animation:none':''}"><span class="bn"><i></i>#${fmtInt(b.n)}</span><span class="mono">${b.tx} ${b.tx===1?'tx':'txs'}</span><span><span class="mono">${fmtInt(b.used)}</span><div class="bar"><i style="width:${Math.max(1,pct).toFixed(1)}%"></i></div></span><span class="age" data-ts="${b.ts}">${age(b.ts)}</span></div>`}).join('');
+}
+setInterval(()=>$$('.age[data-ts]').forEach(a=>a.textContent=age(+a.dataset.ts)),1000);
+tick();setInterval(()=>{if(!document.hidden)tick()},3000);
+
+/* ---------- developer block ---------- */
+const examples={
+ cast:`<span class="c"># Read the latest block on Elysium (parent of Spacexium)</span>\ncast block-number --rpc-url ${ELYSIUM.rpc}`,
+ js:`const res = await fetch('${ELYSIUM.rpc}', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({\n    jsonrpc: '2.0', id: 1,\n    method: 'eth_blockNumber', params: []\n  })\n});\nconst { result } = await res.json();\nconsole.log(BigInt(result).toString());`,
+ viem:`import { createPublicClient, http, defineChain } from 'viem';\n\nconst elysium = defineChain({\n  id: 99901, name: 'Elysium',\n  nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 },\n  rpcUrls: { default: { http: ['${ELYSIUM.rpc}'] } }\n});\n\nconst client = createPublicClient({ chain: elysium, transport: http() });\nconsole.log(await client.getBlockNumber());`
+};
+const code=$('#code');let lang='cast';const setLang=l=>{lang=l;code.innerHTML=examples[l];$$('.tab[data-lang]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.lang===l)))};
+$$('.tab[data-lang]').forEach(t=>t.onclick=()=>setLang(t.dataset.lang));setLang('cast');
+$('#copyCode').onclick=()=>copy(code.textContent,'Code copied');
+const run=$('#runReq'),out=$('#runOut');
+run.onclick=async()=>{run.disabled=true;out.textContent='Reading Elysium…';const t0=performance.now();
+  try{const r=await rpc('eth_blockNumber');const ms=Math.round(performance.now()-t0);out.innerHTML=`Latest block <b>${fmtInt(hex(r))}</b> · ${ms} ms`}
+  catch{out.textContent='RPC unavailable. Try again shortly.'}finally{run.disabled=false}};
+$('#addNet').onclick=async()=>{
+  if(!window.ethereum){notify('No browser wallet found');return}
+  try{await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0x'+ELYSIUM.id.toString(16),chainName:'Elysium',nativeCurrency:{name:'HYPE',symbol:'HYPE',decimals:18},rpcUrls:[ELYSIUM.rpc],blockExplorerUrls:[ELYSIUM.explorer]}]});notify('Elysium added to your wallet')}
+  catch(e){notify(e&&e.code===4001?'Request cancelled':'Could not add the network')}
+};
+</script>
+
+<!-- ---------- 3D glass scene ---------- -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.getElementById('gl');
+const hero=document.querySelector('.hero');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){canvas.remove()}
+if(renderer){
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+renderer.setClearColor(0xf2f2f2,1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,.1,100);camera.position.set(0,0,14);
+
+// studio environment: white room with black bars -> crisp black/white glass reflections
+const env=new THREE.Scene();
+const room=new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:0xf6f6f6,side:THREE.BackSide}));env.add(room);
+const bar=(w,h,x,y,z,c,ry=0,rx=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.lookAt(0,0,0);env.add(m)};
+bar(40,7,0,8,-10,0x000000);bar(7,40,-12,0,2,0x000000);bar(40,5,0,-8,6,0x050505);bar(5,30,12,2,-4,0x0a0a0a);bar(30,4,0,0,16,0x000000);bar(4,30,14,0,8,0x000000);
+bar(14,6,4,9,8,0xffffff);bar(8,22,-9,-2,-12,0xffffff);bar(30,2,0,-2,-15,0x000000);bar(6,6,-6,6,10,0xffffff);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,.02).texture;
+
+const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.06,transmission:1,thickness:1.4,ior:1.52,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.6,attenuationColor:new THREE.Color(0xcfcfcf),attenuationDistance:2.4,specularIntensity:1});
+const frost=glass.clone();frost.roughness=.32;frost.thickness=2;frost.attenuationColor=new THREE.Color(0xb5b5b5);
+const dark=new THREE.MeshPhysicalMaterial({color:0x0a0a0a,metalness:.2,roughness:.22,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.2});
+
+// knurled ring / coin from a lathe profile
+function knurl(rOut,rIn,h,{teeth=150,depth=.014,coin=false}={}){
+  const b=Math.min(.03,h*.25),V=THREE.Vector2,pts=[];
+  if(coin){const r=rIn,dip=h*.28;pts.push(new V(0,-dip),new V(r,-dip),new V(r,-dip),new V(r,-h/2),new V(r,-h/2))}
+  else pts.push(new V(rIn,-h/2),new V(rIn,-h/2));
+  pts.push(new V(rOut-b,-h/2),new V(rOut-b,-h/2),new V(rOut,-h/2+b),new V(rOut,-h/2+b),new V(rOut,h/2-b),new V(rOut,h/2-b),new V(rOut-b,h/2),new V(rOut-b,h/2));
+  if(coin){const r=rIn,dip=h*.28;pts.push(new V(r,h/2),new V(r,h/2),new V(r,dip),new V(r,dip),new V(0,dip))}
+  else pts.push(new V(rIn,h/2),new V(rIn,h/2),new V(rIn,-h/2));
+  const g=new THREE.LatheGeometry(pts,teeth*4);const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z);if(r>rOut-b*.6){const a=Math.atan2(z,x),k=1+depth*Math.sign(Math.sin(a*teeth));p.setX(i,x*k);p.setZ(i,z*k)}}
+  g.computeVertexNormals();return g;
+}
+const root=new THREE.Group();scene.add(root);
+// planet
+const planet=new THREE.Group();root.add(planet);
+const sphere=new THREE.Mesh(new THREE.SphereGeometry(1.15,96,64),glass);planet.add(sphere);
+const core=new THREE.Mesh(new THREE.SphereGeometry(.62,64,48),frost);planet.add(core);
+const ringPivot=new THREE.Group();ringPivot.rotation.set(1.18,0,-.32);planet.add(ringPivot);
+const ring=new THREE.Mesh(knurl(2.25,1.62,.1,{teeth:110,depth:.004}),glass);ringPivot.add(ring);
+const ring2=new THREE.Mesh(knurl(1.5,1.42,.05,{teeth:160,depth:.02}),dark);ringPivot.add(ring2);
+// floating coins
+const coinG=knurl(.95,.8,.2,{teeth:140,coin:true});
+const ringG=knurl(.9,.62,.16,{teeth:140});
+const items=[
+  {m:new THREE.Mesh(coinG,glass),p:[1.05,.84,.2],s:.82,r:[1.2,.3,.4],sp:.25},
+  {m:new THREE.Mesh(ringG,glass),p:[.2,-.78,.6],s:.95,r:[.9,-.4,.2],sp:-.2},
+  {m:new THREE.Mesh(coinG,dark),p:[1.22,-.5,-.6],s:.62,r:[1.4,.8,-.3],sp:.3},
+  {m:new THREE.Mesh(ringG,glass),p:[-.15,.88,-1],s:.55,r:[.6,.2,.9],sp:-.35}
+];
+items.forEach(it=>{it.m.scale.setScalar(it.s);it.m.rotation.set(...it.r);root.add(it.m)});
+
+let W=1,H=1,halfW=1,halfH=1,mobile=false;
+function layout(){
+  W=hero.clientWidth;H=hero.clientHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
+  halfH=Math.tan(THREE.MathUtils.degToRad(15))*camera.position.z;halfW=halfH*camera.aspect;mobile=W<860;
+  const s=mobile?.5:Math.min(1.15,Math.max(.8,halfW/7));
+  planet.scale.setScalar(s);
+  planet.position.set(mobile?halfW*.72:halfW*.42,mobile?halfH*.62:halfH*.12,0);
+  items.forEach(it=>{it.base=new THREE.Vector3(it.p[0]*halfW,it.p[1]*halfH,it.p[2]);if(mobile){it.base.x=Math.abs(it.base.x)*.9;}it.m.position.copy(it.base);it.m.scale.setScalar(it.s*(mobile?.6:s))});
+}
+layout();addEventListener('resize',layout);
+
+const mouse={x:0,y:0,tx:0,ty:0};
+addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1},{passive:true});
+let visible=true;new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(hero);
+const clock=new THREE.Clock();
+function frame(){
+  requestAnimationFrame(frame);if(!visible)return;
+  const t=reduce?0:clock.getElapsedTime();
+  mouse.x+=(mouse.tx-mouse.x)*.05;mouse.y+=(mouse.ty-mouse.y)*.05;
+  const sc=Math.min(1,scrollY/Math.max(1,H));
+  root.rotation.y=mouse.x*.18;root.rotation.x=mouse.y*.1;
+  root.position.y=sc*halfH*.9;
+  planet.rotation.y=t*.12;ringPivot.rotation.z=-.32+Math.sin(t*.4)*.05+sc*.5;ring.rotation.y=t*.08;
+  core.rotation.y=-t*.3;
+  items.forEach((it,i)=>{it.m.rotation.x=it.r[0]+t*it.sp*.6+sc*(i%2?1.2:-1.2);it.m.rotation.y=it.r[1]+t*it.sp;it.m.position.y=it.base.y+Math.sin(t*.7+i*1.7)*.12;it.m.position.x=it.base.x-mouse.x*.25*(i+1)*.3});
+  renderer.render(scene,camera);
+}
+frame();
+}
+</script>
+</body>
+</html>
