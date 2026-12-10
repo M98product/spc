@@ -8,7 +8,16 @@ const ALLOWED = new Set([
   'eth_chainId',
   'net_version',
   'eth_feeHistory',
-  'eth_getBalance'
+  'eth_getBalance',
+  'eth_getCode',
+  'eth_getTransactionCount',
+  'eth_getTransactionByHash',
+  'eth_getTransactionReceipt',
+  'eth_getBlockByHash',
+  'eth_call',
+  'eth_estimateGas',
+  'eth_getLogs',
+  'eth_maxPriorityFeePerGas'
 ]);
 
 module.exports = async (req, res) => {
