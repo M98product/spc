@@ -16,8 +16,12 @@
 
   document.querySelectorAll('[data-ca]').forEach(function (el) {
     var txt = el.querySelector('code'), full = el.hasAttribute('data-full');
-    if (!ca) {
-      txt.textContent = 'coming soon'; el.disabled = true; el.title = 'The contract address is not published yet';
+    if (!ca) {   // no address yet: the chip still answers a click, and says why there is nothing to copy
+      txt.textContent = 'coming soon'; el.title = 'The contract address is not published yet';
+      el.addEventListener('click', function () {
+        el.classList.add('no'); txt.textContent = 'Not published yet';
+        clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('no'); txt.textContent = 'coming soon'; }, 1600);
+      });
       return;
     }
     txt.textContent = full ? ca : short;
