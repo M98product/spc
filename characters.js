@@ -6,6 +6,8 @@ const thumbsDone = task('thumbs');
 const queue = [];
 function later(img, o, opts) { img.dataset.pending = 1; queue.push(() => { img.onload = () => img.classList.add('loaded'); img.src = renderOwlImage(o, opts); }); }
 
+const DL = '<svg class="ico-dl" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 19.5h14"/></svg>';
+const EDIT = '<svg class="ico-dl" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>';
 const LABEL = { glasses: 'Glasses', cap: 'Grad cap', headphones: 'Headphones', crown: 'Crown', scarf: 'Scarf', astronaut: 'Astronaut', wizard: 'Wizard hat' };
 const byId = Object.fromEntries(PRESETS.map(p => [p.id, p]));
 const start = byId[location.hash.slice(1)] || byId.classic;
@@ -94,9 +96,9 @@ for (const p of PRESETS) {
     <h3>${p.name}</h3>
     <p>${p.tag}</p>
     <div class="owl-card-actions">
-      <button class="btn btn-lime" type="button" data-a="pfp">PFP ↓</button>
-      <button class="btn btn-ghost" type="button" data-a="sticker">Sticker ↓</button>
-      <button class="btn btn-ghost" type="button" data-a="edit" aria-label="Customize ${p.name}">Edit ✎</button>
+      <button class="btn btn-lime" type="button" data-a="pfp">${DL}PFP</button>
+      <button class="btn btn-ghost" type="button" data-a="sticker">${DL}Sticker</button>
+      <button class="btn btn-ghost" type="button" data-a="edit" aria-label="Customize ${p.name}">${EDIT}Edit</button>
     </div>`;
   card.querySelector('[data-a="pfp"]').onclick = () => downloadOwl(p, { name: 'owly-' + p.id });
   card.querySelector('[data-a="sticker"]').onclick = () => downloadOwl(p, { name: 'owly-' + p.id, sticker: true });

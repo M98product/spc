@@ -28,6 +28,9 @@ img { display: block; max-width: 100%; }
 .btn:hover { filter: brightness(.95); }
 .btn:active { transform: scale(.97); }
 .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.ico-dl { width: 17px; height: 17px; flex: none; margin-left: -2px; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.btn:hover .ico-dl { transform: translateY(2px); }
+.owl-card-actions .ico-dl { width: 15px; height: 15px; }
 .btn-lime { background: var(--lime); color: #1b180f; }
 .btn-cream { background: var(--cream); color: var(--ink); border: 1.5px solid var(--ink); }
 .btn-dark { background: var(--ink); color: #fff; }
