@@ -375,7 +375,9 @@ export function buildOwl(o = {}) {
     const frame = phys('#2a2230', { metalness: 0.6, roughness: 0.3, clearcoat: 1 });
     const lens = new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.12, roughness: 0, clearcoat: 1, depthWrite: false });
     for (const s of [-1, 1]) {
-      head.add(mesh(new THREE.TorusGeometry(0.28, 0.022, 16, 64), frame, [s * 0.3, 0.45, 0.86], null, [0, s * 0.16, 0]));
+      const rim = mesh(new THREE.TorusGeometry(0.28, 0.022, 16, 64), frame, [s * 0.3, 0.45, 0.86], null, [0, s * 0.16, 0]);
+      rim.castShadow = false; // thin frames would draw hard loops on the body
+      head.add(rim);
       const l = mesh(new THREE.CircleGeometry(0.27, 48), lens, [s * 0.3, 0.45, 0.855], null, [0, s * 0.16, 0]);
       l.castShadow = false; head.add(l);
     }
@@ -480,7 +482,7 @@ function pose(rig, p) {
 /* ------------------------------------------------------------------ */
 /* perch: a mossy branch with leaves                                   */
 /* ------------------------------------------------------------------ */
-export function buildBranch({ length = 9, leaves = true } = {}) {
+export function buildBranch({ length = 9, leaves = true, twigs = true } = {}) {
   const g = new THREE.Group();
   const { map, bump } = barkTextures();
   const bark = new THREE.MeshPhysicalMaterial({ map, bumpMap: bump, bumpScale: 3, roughness: 0.95, color: '#ffffff' });
@@ -502,7 +504,7 @@ export function buildBranch({ length = 9, leaves = true } = {}) {
     g.add(mesh(tg, bark, [x, -0.1, -0.1], null, [0, ry, rz]));
     return [x - Math.sin(rz) * len, -0.1 + Math.cos(rz) * len];
   };
-  const tips = [twig(2.2, 1.3, -0.8, 0.4), twig(3.6, 1.0, 0.7, -0.6), twig(-0.2, 0.7, 2.6, 0.3)];
+  const tips = twigs ? [twig(2.2, 1.3, -0.8, 0.4), twig(3.6, 1.0, 0.7, -0.6), twig(-0.2, 0.7, 2.6, 0.3)] : [[-0.5, 0.05], [-0.2, -0.25], [6.5, 0.1]];
   // moss
   const moss = new THREE.MeshPhysicalMaterial({ color: '#4a6530', roughness: 1, sheen: 1, sheenColor: new THREE.Color('#b7d97a') });
   for (let i = 0; i < 7; i++) {
@@ -829,4 +831,29 @@ export function downloadOwl(o, { name = 'owly', sticker = false, size = 1024 } =
   a.href = url;
   a.download = `${name}${sticker ? '-sticker' : ''}.png`;
   document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* wide renders for banners / marketing: several owls, optional branch */
+export function renderScene({ width = 1500, height = 500, owls = [], branch = true, branchX = 0, fov = 24, cam = [0, 1.6, 12], look = [0, 1.3, 0] } = {}) {
+  const renderer = makeRenderer();
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height, false);
+  const scene = new THREE.Scene();
+  studio(scene, renderer, { warm: true });
+  const camera = new THREE.PerspectiveCamera(fov, width / height, 0.1, 100);
+  camera.position.set(...cam);
+  camera.lookAt(...look);
+  if (branch) { const b = buildBranch({ length: 16, twigs: false }); b.position.x = branchX; scene.add(b); }
+  for (const w of owls) {
+    const owl = buildOwl(w.owl);
+    owl.position.set(w.x || 0, w.y || 0, w.z || 0);
+    owl.rotation.y = w.rotY || 0;
+    owl.scale.setScalar(w.scale || 1);
+    pose(owl.userData.rig, { happy: w.happy ? 1 : 0, wave: w.wave || 0, waveT: 0.14, gazeX: w.gazeX || 0, gazeY: w.gazeY ?? 0.08, tilt: w.tilt || 0 });
+    scene.add(owl);
+  }
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL('image/png');
+  renderer.dispose();
+  return url;
 }
