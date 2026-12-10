@@ -9,9 +9,20 @@
   function emit() { listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
   function note(kind, text) { notifiers.forEach(function (f) { try { f(kind, text); } catch (e) { console.error(e); } }); }
   function key(a) { return 'icarus:acct:' + a; }
-  function blank() { return { v: 1, balance: C.START_BALANCE, positions: [], orders: [], history: [], nid: 1, fees: 0, seen: Date.now(), faucetAt: 0 }; }
+  function agentDefaults() { return { on: false, sl: { on: true, pct: 50 }, tp: { on: false, roe: 50 }, guard: { on: false, equity: 5000 }, log: [] }; }
+  function blank() { return { v: 1, balance: C.START_BALANCE, positions: [], orders: [], history: [], ledger: [], flags: {}, agent: agentDefaults(), nid: 1, fees: 0, seen: Date.now(), faucetAt: 0 }; }
+  function shape(o) {   // accounts saved by an earlier version gain the newer fields
+    if (!o.ledger) o.ledger = []; if (!o.flags) o.flags = {};
+    if (!o.agent) o.agent = agentDefaults();
+    return o;
+  }
+  /* Ledger: every movement of the balance, newest first. */
+  function led(type, coin, amt, note, ts) {
+    st.ledger.unshift({ ts: ts || Date.now(), type: type, coin: coin || '', amt: amt, bal: st.balance, note: note });
+    if (st.ledger.length > 500) st.ledger.length = 500;
+  }
   function load(a) {
-    try { var r = localStorage.getItem(key(a)); if (r) { var o = JSON.parse(r); if (o && o.v === 1) return o; } } catch (e) {}
+    try { var r = localStorage.getItem(key(a)); if (r) { var o = JSON.parse(r); if (o && o.v === 1) return shape(o); } } catch (e) {}
     return null;
   }
   function save() {
@@ -96,11 +107,15 @@
 
     st.balance -= cost;
     var ord = { id: st.nid++, coin: o.coin, side: o.side, lev: lev, margin: margin, fee: fee, tp: tp, sl: sl, limitPx: px, ts: Date.now() };
+    if (sl) st.flags.sl = 1;
     if (resting) {
+      st.flags.limit = 1;
+      led('order', o.coin, -cost, 'Limit ' + o.side + ' ' + lev + 'x at ' + fp(px) + ': stake and fee reserved');
       st.orders.unshift(ord);
       note('ok', 'Limit order placed: ' + label(ord) + ' at ' + fp(px));
     } else {
       fill(ord, px);
+      led('open', o.coin, -cost, (o.side === 'long' ? 'Long ' : 'Short ') + lev + 'x opened at ' + fp(px) + ', fee ' + usd(fee));
       note('ok', label(ord) + ' opened at ' + fp(px) + ', fee ' + usd(fee));
     }
     save(); emit();
@@ -113,6 +128,7 @@
     if (i < 0) return;
     var o = st.orders.splice(i, 1)[0];
     st.balance += o.margin + o.fee;
+    led('cancel', o.coin, o.margin + o.fee, 'Limit order cancelled: stake and fee returned');
     note('ok', 'Order cancelled, ' + usd(o.margin + o.fee) + ' returned to your balance.');
     save(); emit();
   }
@@ -132,6 +148,8 @@
       pnl: payout - m, fee: openFee + closeFee, funding: fund, reason: reason, opened: p.opened, ts: ts || Date.now()
     });
     if (st.history.length > 200) st.history.length = 200;
+    st.flags.closed = 1;
+    led(reason, p.coin, payout, (p.side === 'long' ? 'Long ' : 'Short ') + p.lev + 'x ' + ({ close: 'closed', tp: 'take-profit', sl: 'stop-loss', liq: 'liquidated', agent: 'closed by the agent' })[reason] + ' at ' + fp(px) + ', result ' + (payout - m >= 0 ? '+' : '−') + usd(Math.abs(payout - m)), ts);
     if (frac >= 0.999999) st.positions = st.positions.filter(function (x) { return x !== p; });
     else { p.size -= size; p.margin -= m; p.funding -= fund; p.fee -= openFee; }
     if (!quiet) {
@@ -164,7 +182,7 @@
       if (sl && (p.side === 'long' ? sl >= mark : sl <= mark)) return { error: 'The current price is already past this stop-loss.' };
       if (sl && (p.side === 'long' ? sl <= p.liq : sl >= p.liq)) return { error: 'The stop-loss must sit before the liquidation price.' };
     }
-    p.tp = tp; p.sl = sl;
+    p.tp = tp; p.sl = sl; if (sl) st.flags.sl = 1;
     note('ok', 'TP/SL updated on ' + label(p) + '.');
     save(); emit();
     return { ok: true };
@@ -180,6 +198,7 @@
       if (o.side === 'long' ? m <= o.limitPx : m >= o.limitPx) {
         st.orders = st.orders.filter(function (x) { return x !== o; });
         fill(o, o.limitPx);
+        led('fill', o.coin, 0, 'Limit ' + o.side + ' ' + o.lev + 'x filled at ' + fp(o.limitPx));
         note('ok', 'Limit order filled: ' + label(o) + ' at ' + fp(o.limitPx));
         changed = true;
       }
@@ -194,8 +213,61 @@
       else if (p.sl && (L ? m <= p.sl : m >= p.sl)) { settle(p, 1, m, 'sl'); changed = true; }
       else if (p.tp && (L ? m >= p.tp : m <= p.tp)) { settle(p, 1, m, 'tp'); changed = true; }
     });
+    if (runAgent()) changed = true;
     if (changed || now - st.seen > 5000) save();
     if (changed) emit();
+  }
+
+  /* Argus, the watchman: three plain rules that act on your positions while this tab is open. */
+  function alog(text) { st.agent.log.unshift({ ts: Date.now(), text: text }); if (st.agent.log.length > 60) st.agent.log.length = 60; note('info', 'Argus: ' + text); }
+  function runAgent() {
+    var a = st.agent, did = false;
+    if (!a || !a.on) return false;
+    st.positions.slice().forEach(function (p) {
+      if (!Feed.fresh(p.coin)) return;
+      var m = Feed.mark(p.coin), L = p.side === 'long';
+      if (a.sl.on && !p.sl) {
+        var sl = p.entry + (p.liq - p.entry) * Math.min(95, Math.max(5, a.sl.pct)) / 100;
+        if (L ? sl < m : sl > m) { p.sl = sl; st.flags.sl = 1; alog('stop-loss set at ' + fp(sl) + ' on ' + label(p)); did = true; }
+      }
+      if (a.tp.on && upnl(p, m) / p.margin * 100 >= a.tp.roe) {
+        alog('took profit on ' + label(p) + ' at +' + Math.round(upnl(p, m) / p.margin * 100) + '% return');
+        settle(p, 1, m, 'agent'); did = true;
+      }
+    });
+    if (a.guard.on && st.positions.length) {
+      var acc = account();
+      if (acc.equity < a.guard.equity) {
+        alog('equity fell under ' + usd(a.guard.equity) + ': closing every position');
+        st.positions.slice().forEach(function (p) { if (Feed.fresh(p.coin)) settle(p, 1, Feed.mark(p.coin), 'agent', 0, true); });
+        a.guard.on = false; alog('equity guard switched itself off after firing'); did = true;
+      }
+    }
+    return did;
+  }
+  function setAgent(patch) {
+    if (!st) return;
+    var a = st.agent;
+    if ('on' in patch) { a.on = !!patch.on; alog(a.on ? 'on watch' : 'standing down'); }
+    ['sl', 'tp', 'guard'].forEach(function (k) { if (patch[k]) for (var f in patch[k]) a[k][f] = patch[k][f]; });
+    save(); emit();
+  }
+
+  /* Every account stored in this browser, ranked by equity. */
+  function accounts() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i); if (k.indexOf('icarus:acct:') !== 0) continue;
+        var a = k.slice(12), o = a === addr ? st : shape(JSON.parse(localStorage.getItem(k)));
+        var eq = o.balance, real = 0, wins = 0;
+        o.positions.forEach(function (p) { var m = Feed.mark(p.coin); eq += p.margin + (m ? Math.max(-p.margin, upnl(p, m)) : 0); });
+        o.orders.forEach(function (x) { eq += x.margin + x.fee; });
+        o.history.forEach(function (h) { real += h.pnl; if (h.pnl > 0) wins++; });
+        out.push({ address: a, me: a === addr, equity: eq, realized: real, trades: o.history.length, wins: wins, fees: o.fees, open: o.positions.length });
+      }
+    } catch (e) {}
+    return out.sort(function (x, y) { return y.equity - x.equity; });
   }
 
   /* Catch-up: what happened while the tab was closed, replayed on real candles. */
@@ -220,6 +292,7 @@
             if (o.side === 'long' ? l <= o.limitPx : h >= o.limitPx) {
               st.orders = st.orders.filter(function (x) { return x !== o; });
               fill(o, o.limitPx, t).skip = t; events++;
+              led('fill', o.coin, 0, 'Limit ' + o.side + ' ' + o.lev + 'x filled at ' + fp(o.limitPx) + ' while you were away', t);
             }
           });
           st.positions.slice().forEach(function (p) {
@@ -247,7 +320,7 @@
     if (addr) {
       st = load(addr);
       var since = st ? st.seen : 0;
-      if (!st) { st = blank(); note('ok', usd(C.START_BALANCE) + ' of test funds credited to this account.'); }
+      if (!st) { st = blank(); led('credit', '', C.START_BALANCE, 'Test funds credited to the new account'); note('ok', usd(C.START_BALANCE) + ' of test funds credited to this account.'); }
       st.positions.forEach(function (p) { p.fts = Date.now(); });
       save();
       if (since) catchUp(since);
@@ -260,13 +333,14 @@
     var wait = 3600e3 - (Date.now() - (st.faucetAt || 0));
     if (wait > 0) return { error: 'Faucet already used. Try again in ' + Math.ceil(wait / 60000) + ' min.' };
     st.balance += C.FAUCET_AMOUNT; st.faucetAt = Date.now();
+    led('credit', '', C.FAUCET_AMOUNT, 'Test funds from the faucet');
     note('ok', usd(C.FAUCET_AMOUNT) + ' of test funds added.');
     save(); emit();
     return { ok: true };
   }
   function reset() {
     if (!addr) return;
-    st = blank(); save(); emit();
+    st = blank(); led('credit', '', C.START_BALANCE, 'Account reset: test funds credited'); save(); emit();
     note('ok', 'Account reset: ' + usd(C.START_BALANCE) + ' of test funds.');
   }
 
@@ -287,7 +361,7 @@
   window.Engine = {
     on: function (f) { listeners.push(f); }, onNote: function (f) { notifiers.push(f); },
     attach: attach, tick: tick, quote: quote, maxMargin: maxMargin, place: place, cancel: cancel, close: close,
-    setStops: setStops, faucet: faucet, reset: reset, account: account, upnl: upnl, liqPrice: liqPrice,
+    setStops: setStops, setAgent: setAgent, accounts: accounts, faucet: faucet, reset: reset, account: account, upnl: upnl, liqPrice: liqPrice,
     state: function () { return st; }, MIN_MARGIN: MIN_MARGIN, OPEN: OPEN, CLOSE: CLOSE
   };
 })();

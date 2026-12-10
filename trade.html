@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="monument dim" aria-hidden="true"><img src="art/isle.webp" alt="" width="2240" height="1260"></div>
+<div class="monument dim" aria-hidden="true"><img src="art/pantheon.webp" alt="" width="1100" height="714"></div>
 <header class="bar">
   <a class="brand" href="index.html"><img src="brand/owlysium-logo-128.png" alt="" width="30" height="30">Owlysium</a>
   <nav aria-label="Main">
@@ -24,6 +24,20 @@
 </header>
 <div class="testnote"><span><b>Test mode.</b> Prices are the real market’s; the USDC is play money and no transaction is sent on-chain.</span></div>
 
+<nav class="views" id="views" aria-label="Terminal sections">
+  <a href="#desk" data-v="desk" class="on">Desk</a>
+  <a href="#markets" data-v="markets">Markets</a>
+  <a href="#portfolio" data-v="portfolio">Portfolio</a>
+  <a href="#leaderboard" data-v="leaderboard">Leaderboard</a>
+  <a href="#rules" data-v="rules">Rules</a>
+  <a href="#ledger" data-v="ledger">Ledger</a>
+  <a href="#agent" data-v="agent">Agent</a>
+  <a href="#docs" data-v="docs">Docs</a>
+  <span class="sp"></span>
+  <button type="button" id="tourBtn">Take the tour</button>
+</nav>
+
+<div class="view" id="v-desk">
 <div class="mkt">
   <button class="pick" id="pick" aria-haspopup="listbox" aria-expanded="false">
     <span id="pickName">BTC</span><small>Perp</small>
@@ -128,12 +142,22 @@
       <div><dt>Unrealized P&amp;L</dt><dd id="aPnl">—</dd></div>
       <div><dt>Fees paid</dt><dd id="aFees">—</dd></div>
     </dl>
+    <div class="steps5" id="checklist"></div>
     <div class="row">
       <button class="act" id="faucet">Get 10,000 test USDC</button>
       <button class="act" id="resetAcct">Reset account</button>
     </div>
   </section>
 </main>
+</div>
+
+<section class="view page" id="v-markets" hidden></section>
+<section class="view page" id="v-portfolio" hidden></section>
+<section class="view page" id="v-leaderboard" hidden></section>
+<section class="view page" id="v-rules" hidden></section>
+<section class="view page" id="v-ledger" hidden></section>
+<section class="view page" id="v-agent" hidden></section>
+<section class="view page" id="v-docs" hidden></section>
 
 <footer class="ft">
   <div class="meander" aria-hidden="true"></div>
@@ -163,6 +187,8 @@
 <script src="js/wallet.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
+<script src="js/views.js"></script>
+<script src="js/tour.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>

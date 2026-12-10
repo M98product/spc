@@ -59,7 +59,7 @@
   /* ——— market picker ——— */
   function setCoin(c) {
     coin = c; ls('icarus:coin', c);
-    try { history.replaceState(null, '', '#' + c); } catch (e) {}
+    try { if (!document.getElementById('v-desk').hidden) history.replaceState(null, '', '#' + c); } catch (e) {}
     $('pickName').textContent = c;
     document.title = 'Owlysium — ' + c + ' perp';
     $('limitPx').value = ''; $('tp').value = ''; $('sl').value = ''; lastPx = 0; pxDir = '';
@@ -250,7 +250,7 @@
   };
 
   /* ——— positions, orders, history ——— */
-  var REASON = { close: 'Closed', tp: 'Take-profit', sl: 'Stop-loss', liq: 'Liquidation' };
+  var REASON = { close: 'Closed', tp: 'Take-profit', sl: 'Stop-loss', liq: 'Liquidation', agent: 'Agent' };
   function tagOf(p) { return p.coin + '<span class="tag ' + p.side + '">' + (p.side === 'long' ? 'Long' : 'Short') + ' ' + p.lev + 'x</span>'; }
   function empty(t, s) { return '<div class="empty"><b>' + t + '</b>' + s + '</div>'; }
   function setTab(t) {
@@ -464,7 +464,11 @@
   Engine.on(function () { renderLive(); renderTicket(); });
   setInterval(function () { renderFeed(); pump(); }, 1000);
 
-  window.OwlTerminal = { fromHash: function () { var c = (location.hash || '').slice(1).toUpperCase(); if (coins.indexOf(c) >= 0 && c !== coin) { setCoin(c); window.scrollTo(0, 0); } } };
+  window.OwlTerminal = {
+    coins: coins, coin: function () { return coin; }, setCoin: setCoin, openWallet: openWallet, toast: toast, sheet: sheet,
+    resize: function () { sizeBook(); },
+    fmt: { fpx: fpx, usd: usd, sgn: sgn, nf: nf, qty: qty, big: big, when: when, dec: dec, num: num, esc: esc }
+  };
   $('pickName').textContent = coin;
   syncLev(); renderWallet(); renderFeed(); renderLive(); renderTicket(); sizeBook();
   Feed.start(); Feed.setBook(coin); loadChart();

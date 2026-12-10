@@ -60,6 +60,4 @@
     var calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   });
-  // links that open the picked market must work from the terminal page itself too
-  window.addEventListener('hashchange', function () { if (window.OwlTerminal && OwlTerminal.fromHash) OwlTerminal.fromHash(); });
 })();
