@@ -1,7 +1,8 @@
 import { createStage, PRESETS } from './owl3d.js';
-import { starfield, hoot } from './site.js';
-import { askOwly } from './chat-core.js';
+import { starfield, hoot, task } from './site.js';
+import { askOwly, usage, resetsIn } from './chat-core.js';
 
+const stageDone = task('stage');
 document.querySelectorAll('canvas.stars').forEach(c => starfield(c, 2600));
 const byId = Object.fromEntries(PRESETS.map(p => [p.id, p]));
 
@@ -11,6 +12,7 @@ const stage = createStage(document.getElementById('chat3d'), {
   scale: (w, h) => Math.min(1.1, Math.max(0.55, Math.min(w / 600, h / 520))),
   onPoke: hoot
 });
+requestAnimationFrame(() => requestAnimationFrame(stageDone));
 
 document.querySelectorAll('[data-outfit]').forEach(b => b.addEventListener('click', () => {
   stage.setOwl(byId[b.dataset.outfit]);
@@ -22,13 +24,36 @@ const KEY = 'owly-chat-v1';
 const GREETING = "Hoo! I'm Owly. Ask me about Elysium, the flock, or life as a very small genius.";
 let messages = [];
 try { messages = JSON.parse(localStorage.getItem(KEY)) || []; } catch { messages = []; }
+if (!Array.isArray(messages)) messages = [];
 
 const log = document.querySelector('.chat-log');
 const suggest = document.querySelector('.chat-suggest');
 const form = document.querySelector('.chat-compose');
 const input = document.getElementById('msg');
+const sendBtn = form.querySelector('button[type="submit"]');
 const status = document.querySelector('[data-status]');
+const limitNote = document.querySelector('[data-limit]');
 let busy = false;
+
+/* usage gauge 0-100% */
+function renderUsage() {
+  const u = usage();
+  const box = document.querySelector('[data-usage]');
+  document.querySelector('[data-usage-pct]').textContent = u.pct + '%';
+  document.querySelector('[data-usage-bar]').style.transform = `scaleX(${u.pct / 100})`;
+  document.querySelector('[data-usage-sub]').textContent = u.blocked
+    ? `Resets in ${resetsIn()}`
+    : `${u.left} message${u.left === 1 ? '' : 's'} left today`;
+  box.dataset.level = u.pct >= 100 ? 'max' : u.pct >= 75 ? 'high' : u.pct >= 40 ? 'mid' : 'low';
+  box.title = `You used ${u.used} of ${u.limit} AI messages today (${u.pct}%). Resets at midnight.`;
+  limitNote.hidden = !u.blocked;
+  limitNote.querySelector('[data-resets]').textContent = resetsIn();
+  input.disabled = u.blocked;
+  sendBtn.disabled = u.blocked || busy;
+  input.placeholder = u.blocked ? 'Owly is resting until midnight…' : 'Message Owly…';
+  suggest.querySelectorAll('button').forEach(b => (b.disabled = u.blocked));
+}
+setInterval(renderUsage, 60000);
 
 function bubble(text, who) {
   const row = document.createElement('div');
@@ -39,7 +64,7 @@ function bubble(text, who) {
   b.textContent = text;
   row.appendChild(b);
   log.appendChild(row);
-  log.scrollTop = log.scrollHeight;
+  log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' });
   return b;
 }
 function renderAll() {
@@ -52,8 +77,9 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(messages.slice(
 
 async function send(text) {
   text = text.trim();
-  if (!text || busy) return;
+  if (!text || busy || usage().blocked) return;
   busy = true;
+  sendBtn.disabled = true;
   suggest.hidden = true;
   messages.push({ role: 'user', content: text });
   bubble(text, 'me');
@@ -63,14 +89,23 @@ async function send(text) {
   stage.setThinking(true);
   status.textContent = 'Owly is thinking…';
 
-  const reply = await askOwly(messages);
-
+  const { reply, limited } = await askOwly(messages);
   stage.setThinking(false);
   pending.classList.remove('typing');
+
+  if (limited) {
+    messages.pop();
+    pending.parentElement.remove();
+    status.textContent = 'Owly is resting';
+    busy = false;
+    renderUsage();
+    save();
+    return;
+  }
+
   pending.textContent = '';
   stage.talk(Math.min(3, 0.6 + reply.length / 60));
   status.textContent = 'Owly is talking';
-  // typewriter
   let i = 0;
   await new Promise(done => {
     const step = () => {
@@ -81,20 +116,26 @@ async function send(text) {
     };
     step();
   });
+  stage.smile(1);
   messages.push({ role: 'assistant', content: reply });
   save();
   status.textContent = 'Owly is listening';
   busy = false;
-  input.focus();
+  renderUsage();
+  if (!usage().blocked) input.focus();
 }
 
 form.addEventListener('submit', e => { e.preventDefault(); const v = input.value; input.value = ''; autosize(); send(v); });
-input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
 function autosize() { input.style.height = 'auto'; input.style.height = Math.min(160, input.scrollHeight) + 'px'; }
 input.addEventListener('input', autosize);
 suggest.querySelectorAll('button').forEach(b => b.addEventListener('click', () => send(b.textContent)));
-document.querySelector('[data-new]').addEventListener('click', () => { messages = []; save(); renderAll(); stage.poke(); });
+document.querySelector('[data-new]').addEventListener('click', () => {
+  if (busy) return;
+  messages = []; save(); renderAll(); stage.poke();
+});
 
 renderAll();
+renderUsage();
 const q = new URLSearchParams(location.search).get('q');
 if (q) { window.history.replaceState(null, '', 'chat.html'); send(q); }

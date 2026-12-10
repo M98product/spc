@@ -1,4 +1,5 @@
-// Shared header, footer, links and contract pill for every page.
+// Shared header, footer, links, contract pill, music, loader and page transitions.
+import * as music from './music.js';
 const cfg = window.OWLY_CONFIG || {};
 export { cfg };
 
@@ -22,11 +23,18 @@ if (header) {
     <nav aria-label="Main navigation">
       ${NAV.map(([id, href, label]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
     </nav>
-    <button class="ca-chip" type="button" data-ca-copy aria-label="Copy contract address">
-      <span class="ca-chip-label">CA:</span>
-      <span class="ca-chip-value" data-ca-short>SOON</span>
-      <span class="ca-chip-icon" aria-hidden="true">${COPY_ICON}</span>
-    </button>`;
+    <div class="top-actions">
+      <button class="sound-btn" type="button" data-sound aria-pressed="false" aria-label="Music: off. Turn music on">
+        <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <button class="ca-chip" type="button" data-ca-copy aria-label="Copy contract address">
+        <span class="ca-chip-label">CA:</span>
+        <span class="ca-chip-value" data-ca-short>SOON</span>
+        <span class="ca-chip-icon" aria-hidden="true">${COPY_ICON}</span>
+      </button>
+    </div>`;
 }
 
 const footer = document.querySelector('[data-site-footer]');
@@ -140,3 +148,79 @@ export const FACTS = [
   'Owls fly almost silently. I hoot loudly to make up for it.',
   'Drag me around on the characters page. I like spinning.'
 ];
+
+
+/* ---------- music toggle ---------- */
+function syncSound(on) {
+  document.querySelectorAll('[data-sound]').forEach(b => {
+    b.setAttribute('aria-pressed', on);
+    b.classList.toggle('on', on);
+    b.classList.toggle('armed', !on && music.isOn());
+    b.setAttribute('aria-label', on ? 'Music: on. Mute music' : 'Music: off. Turn music on');
+    b.title = on ? 'Mute the chill music' : 'Play the chill music';
+  });
+}
+document.querySelectorAll('[data-sound]').forEach(b => b.addEventListener('click', () => music.toggle()));
+music.onChange(syncSound);
+syncSound(false);
+music.armAutoplay();
+
+/* ---------- loader ---------- */
+const loader = document.querySelector('.loader');
+const bar = loader?.querySelector('.loader-bar i');
+const pct = loader?.querySelector('[data-pct]');
+let shown = 0, target = 8, done = false;
+const tasks = new Map();
+export function task(name) { tasks.set(name, false); update(); return () => { tasks.set(name, true); update(); }; }
+function update() {
+  const n = tasks.size || 1;
+  const k = [...tasks.values()].filter(Boolean).length;
+  target = Math.max(target, 10 + (k / n) * 90);
+  if (tasks.size && k === n) finish();
+}
+(function anim() {
+  if (!loader) return;
+  shown += (target - shown) * 0.12;
+  if (!done) target = Math.min(target + 0.15, 95); // keeps creeping so it never looks stuck
+  const v = Math.min(100, Math.round(shown));
+  if (bar) bar.style.transform = `scaleX(${v / 100})`;
+  if (pct) pct.textContent = v + '%';
+  if (shown < 99.5) requestAnimationFrame(anim);
+})();
+export function finish() {
+  if (done) return;
+  done = true;
+  target = 100;
+  setTimeout(() => {
+    document.documentElement.classList.add('ready');
+    loader?.classList.add('out');
+    setTimeout(() => loader?.remove(), 700);
+  }, 380);
+}
+document.fonts?.ready.then(task('fonts'));
+setTimeout(finish, 7000); // never block the page
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+}), { rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('[data-reveal]').forEach((el, i) => {
+  el.style.setProperty('--d', (el.dataset.reveal || 0) + 'ms');
+  io.observe(el);
+});
+
+/* ---------- page transitions ---------- */
+// Chrome/Edge: native cross-page View Transitions (CSS). Others: fade out, then go.
+const nativeVT = 'onpagereveal' in window;
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || url.pathname === location.pathname) return;
+  music.fadeOut();
+  if (nativeVT) return;
+  e.preventDefault();
+  document.documentElement.classList.add('leaving');
+  setTimeout(() => (location.href = url.href), 260);
+});
+addEventListener('pageshow', e => { if (e.persisted) document.documentElement.classList.remove('leaving'); });

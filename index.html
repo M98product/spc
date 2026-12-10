@@ -11,9 +11,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.add("ready")},8000)</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="vendor/three.module.min.js">
+  <link rel="modulepreload" href="owl3d.js">
 </head>
 <body data-page="home">
+  <div class="loader" role="status" aria-live="polite" aria-label="Loading Owlysium">
+    <div class="loader-inner">
+      <img class="loader-owl" src="favicon.svg" alt="" width="84" height="84">
+      <div class="loader-name">Owlysium</div>
+      <div class="loader-bar"><i></i></div>
+      <div class="loader-pct"><span data-pct>0%</span> · waking Owly up</div>
+    </div>
+  </div>
   <header data-site-header></header>
 
   <main>
@@ -44,26 +55,26 @@
 
     <div class="wrap">
       <section class="features" aria-label="About Owly">
-        <article class="card card-idea">
+        <article class="card card-idea" data-reveal="0">
           <div class="card-art"><img data-render="professor" alt="Professor Owly in glasses and a graduation cap"></div>
           <h2>A simple idea</h2>
           <p>A tiny owl with big brains, born on Elysium.</p>
         </article>
-        <article class="card card-community">
+        <article class="card card-community" data-reveal="120">
           <div class="card-art trio">
             <img data-render="dj" alt="DJ Owly"><img data-render="king" alt="King Owly"><img data-render="astro" alt="Astro Owly">
           </div>
           <h2>A real community</h2>
           <p>A flock of night owls building after dark.</p>
         </article>
-        <article class="card card-culture">
+        <article class="card card-culture" data-reveal="240">
           <div class="card-art"><img data-render="cozy" alt="Cozy Owly in a red scarf"></div>
           <h2>For the culture</h2>
           <p>Memes, art, videos and good hoots.</p>
         </article>
       </section>
 
-      <section class="teaser teaser-chat" aria-labelledby="ask-title">
+      <section data-reveal="0" class="teaser teaser-chat" aria-labelledby="ask-title">
         <canvas class="stars" aria-hidden="true"></canvas>
         <div class="teaser-art"><img data-render="classic" data-zoom="0.95" data-wave="1" data-happy="1" alt="Owly waving hello"></div>
         <div class="teaser-copy">
@@ -79,7 +90,7 @@
         </div>
       </section>
 
-      <section class="teaser teaser-flock" aria-labelledby="flock-title">
+      <section data-reveal="0" class="teaser teaser-flock" aria-labelledby="flock-title">
         <div class="teaser-copy">
           <span class="eyebrow eyebrow-dark">8 characters · free</span>
           <h2 id="flock-title">Which Owly are you?</h2>
@@ -94,7 +105,7 @@
         </div>
       </section>
 
-      <section class="join" aria-labelledby="join-title">
+      <section data-reveal="0" class="join" aria-labelledby="join-title">
         <svg class="join-scene" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1f6e"/><stop offset=".55" stop-color="#9b5fc0"/><stop offset="1" stop-color="#ffb38a"/></linearGradient></defs>
           <rect width="1200" height="460" fill="url(#dusk)"/>

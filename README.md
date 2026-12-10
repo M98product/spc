@@ -16,12 +16,26 @@ Owly is a tiny, very smart owl living on Elysium. A VRM-style chibi 3D avatar (T
 - `config.js`: CA and links. The header shows "CA: SOON" until `ca` is set; one click copies it.
 - `vendor/`: Three.js r170 (MIT)
 
+## Extras
+
+- **Chill music**: a lo-fi loop generated live with Web Audio (`music.js`, no audio files). Speaker button next to the CA in the header; the choice is remembered. Browsers only allow sound after a first click/tap, so it starts then.
+- **Loading screen** with a percentage, page-to-page transitions (View Transitions in Chrome/Edge, fade elsewhere) and sections that appear on scroll.
+- **Usage gauge (0-100%)** in the chat: each visitor gets `dailyMessages` AI replies per day (default 20). Offline answers are free and don't count.
+
+## Saving Groq tokens
+
+`api/chat.js` uses `llama-3.1-8b-instant` by default, a short system prompt, only the last 6 messages (280 chars each) and max 110 output tokens. It also caps usage server-side:
+
+- `OWLY_DAILY_PER_IP` (default 20): AI replies per visitor per day
+- `OWLY_DAILY_TOTAL` (default 1500): AI replies per day for the whole site (per server instance)
+- `GROQ_MODEL`: override the model
+
 ## Configuration
 
 Edit `config.js`:
 
 ```js
-window.OWLY_CONFIG = { ca: '0x…', buyUrl: 'https://…', xUrl: 'https://x.com/…', chatUrl: 'https://…' };
+window.OWLY_CONFIG = { ca: '0x…', xUrl: 'https://x.com/…', chatUrl: 'https://…', dailyMessages: 20 };
 ```
 
 Empty values show "Launching soon" and disable the matching buttons.

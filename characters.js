@@ -1,5 +1,10 @@
 import { createStage, renderOwlImage, downloadOwl, PRESETS, GEAR, FEATHERS, SKIES } from './owl3d.js';
-import { hoot } from './site.js';
+import { hoot, task } from './site.js';
+
+const stageDone = task('stage');
+const thumbsDone = task('thumbs');
+const queue = [];
+function later(img, o, opts) { img.dataset.pending = 1; queue.push(() => { img.onload = () => img.classList.add('loaded'); img.src = renderOwlImage(o, opts); }); }
 
 const LABEL = { glasses: 'Glasses', cap: 'Grad cap', headphones: 'Headphones', crown: 'Crown', scarf: 'Scarf', astronaut: 'Astronaut', wizard: 'Wizard hat' };
 const byId = Object.fromEntries(PRESETS.map(p => [p.id, p]));
@@ -33,7 +38,8 @@ const custom = () => { state.id = 'custom'; state.name = 'My Owly'; };
 for (const p of PRESETS) {
   const b = document.createElement('button');
   b.type = 'button'; b.dataset.id = p.id; b.title = p.name;
-  b.innerHTML = `<img src="${renderOwlImage(p, { size: 160, bg: p.bg })}" alt="${p.name}">`;
+  b.innerHTML = `<img alt="${p.name}">`;
+  later(b.firstChild, p, { size: 160, bg: p.bg, gazeY: 0.1 });
   b.onclick = () => { state = { ...p, acc: [...p.acc] }; apply(); stage.poke(); };
   $('[data-presets]').appendChild(b);
 }
@@ -84,7 +90,7 @@ for (const p of PRESETS) {
   card.id = p.id;
   card.style.setProperty('--sky', p.bg);
   card.innerHTML = `
-    <div class="owl-card-art"><img src="${renderOwlImage(p, { size: 480, bg: p.bg, zoom: 1.05, gazeY: 0.1 })}" alt="${p.name}"></div>
+    <div class="owl-card-art"><img alt="${p.name}" width="480" height="480"></div>
     <h3>${p.name}</h3>
     <p>${p.tag}</p>
     <div class="owl-card-actions">
@@ -98,6 +104,8 @@ for (const p of PRESETS) {
     state = { ...p, acc: [...p.acc] }; apply(); stage.poke();
     stageBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
+  later(card.querySelector('img'), p, { size: 480, bg: p.bg, zoom: 1.05, gazeY: 0.1 });
+  card.dataset.reveal = (PRESETS.indexOf(p) % 4) * 90;
   grid.appendChild(card);
 }
 $('[data-pack]').onclick = async () => {
@@ -108,3 +116,13 @@ $('[data-pack]').onclick = async () => {
 };
 
 apply({ rebuild: false });
+requestAnimationFrame(() => requestAnimationFrame(stageDone));
+// render thumbnails a few at a time so the loader and page stay smooth
+(function drain() {
+  const t0 = performance.now();
+  while (queue.length && performance.now() - t0 < 30) queue.shift()();
+  if (queue.length) setTimeout(drain, 0); else thumbsDone();
+})();
+// reveal-on-scroll for the cards created here
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+grid.querySelectorAll('[data-reveal]').forEach(el => { el.style.setProperty('--d', el.dataset.reveal + 'ms'); io.observe(el); });

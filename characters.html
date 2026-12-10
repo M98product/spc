@@ -11,19 +11,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.add("ready")},8000)</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="vendor/three.module.min.js">
+  <link rel="modulepreload" href="owl3d.js">
 </head>
 <body data-page="characters">
+  <div class="loader" role="status" aria-live="polite" aria-label="Loading Owlysium">
+    <div class="loader-inner">
+      <img class="loader-owl" src="favicon.svg" alt="" width="84" height="84">
+      <div class="loader-name">Owlysium</div>
+      <div class="loader-bar"><i></i></div>
+      <div class="loader-pct"><span data-pct>0%</span> · waking Owly up</div>
+    </div>
+  </div>
   <header data-site-header></header>
 
   <main class="wrap">
-    <section class="page-intro">
+    <section class="page-intro" data-reveal="0">
       <span class="eyebrow eyebrow-dark">The flock</span>
       <h1>Get your Owly</h1>
       <p>Every character is a real-time 3D avatar. Drag to spin, click to make him hop, then grab a PFP for X or a transparent sticker for your memes.</p>
     </section>
 
-    <section class="studio" aria-label="Owly studio">
+    <section data-reveal="100" class="studio" aria-label="Owly studio">
       <div class="studio-stage" id="studioStage">
         <div class="studio-3d" id="studio3d"></div>
         <span class="studio-tip" aria-hidden="true">↔ drag to spin · click to hop</span>
@@ -55,7 +66,7 @@
       </div>
     </section>
 
-    <section class="flock" aria-labelledby="flock-title">
+    <section data-reveal="0" class="flock" aria-labelledby="flock-title">
       <div class="flock-head">
         <h2 id="flock-title">Meet the flock</h2>
         <button class="btn btn-ink btn-lg" type="button" data-pack>Download all 8 PFPs <span aria-hidden="true">↓</span></button>

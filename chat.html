@@ -11,9 +11,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.add("ready")},8000)</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="vendor/three.module.min.js">
+  <link rel="modulepreload" href="owl3d.js">
 </head>
 <body data-page="chat" class="chat-page">
+  <div class="loader" role="status" aria-live="polite" aria-label="Loading Owlysium">
+    <div class="loader-inner">
+      <img class="loader-owl" src="favicon.svg" alt="" width="84" height="84">
+      <div class="loader-name">Owlysium</div>
+      <div class="loader-bar"><i></i></div>
+      <div class="loader-pct"><span data-pct>0%</span> · waking Owly up</div>
+    </div>
+  </div>
   <header data-site-header></header>
 
   <main class="chat-layout wrap">
@@ -36,7 +47,14 @@
           <h1 id="chat-title">Owly</h1>
           <p>Tiny AI owl · Elysium · not financial advice</p>
         </div>
-        <button class="btn btn-ghost-dark" type="button" data-new>New chat</button>
+        <div class="head-right">
+          <div class="usage" data-usage title="Daily usage">
+            <div class="usage-top"><span>Usage</span><strong data-usage-pct>0%</strong></div>
+            <div class="usage-bar"><i data-usage-bar></i></div>
+            <div class="usage-sub" data-usage-sub>20 messages left today</div>
+          </div>
+          <button class="btn btn-ghost-dark" type="button" data-new>New chat</button>
+        </div>
       </div>
 
       <div class="chat-log" aria-live="polite"></div>
@@ -47,6 +65,11 @@
         <button type="button">Who are you, Owly?</button>
         <button type="button">How do I get a PFP?</button>
         <button type="button">Write a gm tweet for the flock</button>
+      </div>
+
+      <div class="limit-note" data-limit hidden>
+        <strong>Owly is resting his eyes 💤</strong>
+        <span>You've used 100% of today's chats. Back in <b data-resets></b>.</span>
       </div>
 
       <form class="chat-compose">
