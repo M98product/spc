@@ -464,6 +464,7 @@
   Engine.on(function () { renderLive(); renderTicket(); });
   setInterval(function () { renderFeed(); pump(); }, 1000);
 
+  window.OwlTerminal = { fromHash: function () { var c = (location.hash || '').slice(1).toUpperCase(); if (coins.indexOf(c) >= 0 && c !== coin) { setCoin(c); window.scrollTo(0, 0); } } };
   $('pickName').textContent = coin;
   syncLev(); renderWallet(); renderFeed(); renderLive(); renderTicket(); sizeBook();
   Feed.start(); Feed.setBook(coin); loadChart();

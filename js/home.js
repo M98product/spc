@@ -66,7 +66,7 @@
       if (d.prev) { var c = (d.mark / d.prev - 1) * 100, el = document.querySelector('[data-c=' + m.coin + ']'); el.textContent = (c >= 0 ? '+' : '−') + nf(Math.abs(c), 2) + '%'; el.className = c >= 0 ? 'up' : 'down'; }
     });
     document.querySelectorAll('[data-h]').forEach(function (el) { var d = Feed.get(el.dataset.h); if (d && d.mark) el.textContent = '$' + nf(d.mark, dec(d.mark)); });
-    status($('feed')); status($('pvFeed'));
+    status($('pvFeed'));
   }
 
   /* ——— live preview: BTC line + order book ——— */
@@ -135,6 +135,15 @@
   var t = 0; Feed.on(function () { var n = Date.now(); if (n - t > 300) { t = n; tape(); preview(); } });
   setInterval(tape, 2000);
   Feed.start(); Feed.setBook(COIN);
+
+  /* ——— risk table: same formula as the engine ——— */
+  (function () {
+    var max = C.MARKETS[0].lev, mmr = 1 / (2 * max), rows = '';
+    [2, 5, 10, 20, max].filter(function (l, i, a) { return l <= max && a.indexOf(l) === i; }).forEach(function (l) {
+      rows += '<tr><td>' + l + 'x</td><td>' + nf((1 / l - mmr) * 100, 2) + '%</td><td>' + nf(l * C.FEE_OPEN_BPS / 100, 0, 1) + '%</td></tr>';
+    });
+    $('riskT').tBodies[0].innerHTML = rows;
+  })();
 
   /* ——— fee calculator ——— */
   var rate = C.FEE_OPEN_BPS / 1e4, out = C.FEE_CLOSE_BPS / 1e4;

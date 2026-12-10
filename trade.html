@@ -18,7 +18,7 @@
     <a href="index.html#how">How it works</a>
   </nav>
   <span class="sp"></span>
-  <span class="feed down" id="feed"><i></i><span>Connecting to feed…</span></span>
+  <button class="ca" data-ca type="button"><span>CA:</span><code>…</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M10.500 3.500v-1h-8v8h1" fill="none" stroke="currentColor" stroke-width="1.300"/></svg></button>
   <button class="pill" id="walletBtn">Connect wallet</button>
 </header>
 <div class="testnote"><span><b>Test mode.</b> Prices are the real market’s; the USDC is play money and no transaction is sent on-chain.</span></div>
@@ -37,6 +37,7 @@
     <div><span>24h volume</span><b id="sVol">—</b></div>
     <div><span>Max leverage</span><b id="sLev">—</b></div>
   </div>
+  <span class="feed down" id="feed"><i></i><span>Connecting to feed…</span></span>
   <div class="menu" id="menu" role="listbox" hidden></div>
 </div>
 
@@ -133,6 +134,25 @@
   </section>
 </main>
 
+<footer class="ft">
+  <div class="meander" aria-hidden="true"></div>
+  <div class="ftw">
+    <div class="ftb">
+      <a class="brand" href="index.html"><img src="brand/owlysium-mark-light.svg" alt="" width="34" height="34">Owlysium</a>
+      <p>A perpetuals terminal for people with a conviction. One percent when you open, nothing after.</p>
+      <button class="ca wide" data-ca data-full type="button"><span>CA:</span><code>…</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M10.500 3.500v-1h-8v8h1" fill="none" stroke="currentColor" stroke-width="1.300"/></svg></button>
+      <span class="feed down" id="ftStatus"><i></i><span>Connecting to the market feed…</span></span>
+    </div>
+    <nav aria-label="Product"><h3>Product</h3><a href="trade.html">Terminal</a><a href="index.html#fees">Fees</a><a href="index.html#how">How it works</a><a href="index.html#risk">Risk and liquidation</a><a href="index.html#truth">What is real today</a></nav>
+    <nav aria-label="Markets" class="mk"><h3>Markets</h3><div id="ftMarkets"></div></nav>
+    <nav aria-label="Sources"><h3>Sources</h3><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts by TradingView</a><a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api" target="_blank" rel="noopener">Prices from the Hyperliquid API</a><a href="https://github.com/M98product/spc" target="_blank" rel="noopener">Source code on GitHub</a></nav>
+  </div>
+  <div class="ftl">
+    <span>© <span id="ftYear">2026</span> Owlysium. Test mode: balances are play money. Nothing here is investment advice; leveraged trading can lose your entire stake.</span>
+    <button type="button" id="ftTop">Back to top</button>
+  </div>
+</footer>
+
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div id="modal"></div>
 
@@ -141,5 +161,6 @@
 <script src="js/wallet.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

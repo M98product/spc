@@ -19,7 +19,7 @@
     <a href="#how">How it works</a>
   </nav>
   <span class="sp"></span>
-  <span class="feed down" id="feed"><i></i><span>Connecting to feed…</span></span>
+  <button class="ca" data-ca type="button"><span>CA:</span><code>…</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M10.500 3.500v-1h-8v8h1" fill="none" stroke="currentColor" stroke-width="1.300"/></svg></button>
   <a class="pill" href="trade.html">Open the terminal</a>
 </header>
 
@@ -43,6 +43,13 @@
 <section class="tape" aria-label="Live prices">
   <ul id="tape"></ul>
   <p>Perpetual prices read live from the public Hyperliquid API.</p>
+</section>
+
+<section class="frieze" aria-label="Motto">
+  <div class="meander" aria-hidden="true"></div>
+  <p lang="la" data-rv>AUDENTES <i>·</i> FORTUNA <i>·</i> IUVAT</p>
+  <small data-rv style="--i:1">Fortune favours the bold. Virgil, Aeneid, book X</small>
+  <div class="meander" aria-hidden="true"></div>
 </section>
 
 <div class="veilbg">
@@ -105,6 +112,18 @@
   <blockquote><p data-rv>The market rewards those who can see in the dark.</p></blockquote>
 </section>
 
+<section class="sec veilsolid" id="risk">
+  <div class="wrap muse rev">
+    <div>
+      <h2 data-rv><span class="cap">K</span>now the fall <em>before you fly.</em></h2>
+      <p class="intro" data-rv style="--i:1">Icarus had the wings and ignored the warning. Leverage brings the liquidation price closer and makes the 1% fee heavier on your stake. These are the numbers on BTC.</p>
+      <div class="scroll" data-rv style="--i:2"><table class="risk" id="riskT"><thead><tr><th>Leverage</th><th>Move against you that liquidates</th><th>Opening fee, share of stake</th></tr></thead><tbody></tbody></table></div>
+      <p class="fine" data-rv style="--i:3">Set a stop-loss before the liquidation price and the engine closes the position for you first.</p>
+    </div>
+    <figure class="pic" data-px data-rv><img src="art/storm.webp" alt="Painting of travellers caught by a storm on a rocky coast" width="640" height="600" loading="lazy"><figcaption>The sea does not bargain.</figcaption></figure>
+  </div>
+</section>
+
 <section class="truth" id="truth" data-px>
   <img class="skyimg" src="art/sky.webp" alt="" width="1500" height="604" loading="lazy">
   <div class="wrap">
@@ -118,10 +137,28 @@
 </section>
 </main>
 
-<footer><div class="wrap"><span>Owlysium, test mode. Nothing here is investment advice; leveraged trading can lose your entire stake.</span><span>Charts by TradingView, prices by Hyperliquid.</span></div></footer>
+<footer class="ft">
+  <div class="meander" aria-hidden="true"></div>
+  <div class="ftw">
+    <div class="ftb">
+      <a class="brand" href="index.html"><img src="brand/owlysium-mark-light.svg" alt="" width="34" height="34">Owlysium</a>
+      <p>A perpetuals terminal for people with a conviction. One percent when you open, nothing after.</p>
+      <button class="ca wide" data-ca data-full type="button"><span>CA:</span><code>…</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M10.500 3.500v-1h-8v8h1" fill="none" stroke="currentColor" stroke-width="1.300"/></svg></button>
+      <span class="feed down" id="ftStatus"><i></i><span>Connecting to the market feed…</span></span>
+    </div>
+    <nav aria-label="Product"><h3>Product</h3><a href="trade.html">Terminal</a><a href="index.html#fees">Fees</a><a href="index.html#how">How it works</a><a href="index.html#risk">Risk and liquidation</a><a href="index.html#truth">What is real today</a></nav>
+    <nav aria-label="Markets" class="mk"><h3>Markets</h3><div id="ftMarkets"></div></nav>
+    <nav aria-label="Sources"><h3>Sources</h3><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts by TradingView</a><a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api" target="_blank" rel="noopener">Prices from the Hyperliquid API</a><a href="https://github.com/M98product/spc" target="_blank" rel="noopener">Source code on GitHub</a></nav>
+  </div>
+  <div class="ftl">
+    <span>© <span id="ftYear">2026</span> Owlysium. Test mode: balances are play money. Nothing here is investment advice; leveraged trading can lose your entire stake.</span>
+    <button type="button" id="ftTop">Back to top</button>
+  </div>
+</footer>
 
 <script src="js/config.js"></script>
 <script src="js/feed.js"></script>
 <script src="js/home.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

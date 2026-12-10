@@ -1,6 +1,8 @@
 /* Owlysium — configuration. Everything adjustable lives here. */
 window.ICARUS_CONFIG = {
   NAME: 'Owlysium',
+  CA: '',                 // token contract address shown in the header and footer; leave empty until it exists
+  REPO: 'https://github.com/M98product/spc',
   FEE_OPEN_BPS: 100,      // 1% of notional, charged once when the position opens
   FEE_CLOSE_BPS: 0,       // closing is free (set 100 to charge 1% on exit too)
   START_BALANCE: 10000,   // test USDC credited on first connection
