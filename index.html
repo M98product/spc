@@ -1,181 +1,210 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spacexium — Equity-powered execution for the agent economy</title>
-<meta name="description" content="Spacexium is an equity-powered execution layer for the agent economy. An independent EVM L3 on Elysium.">
-<meta name="theme-color" content="#f2f2f2">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
-<meta property="og:title" content="Spacexium — Equity-powered execution for the agent economy">
-<meta property="og:description" content="Spacexium is an equity-powered execution layer for the agent economy. An independent EVM L3 on Elysium.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=2">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1640">
+  <title>Owlysium | Meet Owly</title>
+  <meta name="description" content="Owly is a tiny, very smart owl living on Elysium. A community memecoin for memes, art and good vibes.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body data-page="home">
-<a class="skip" href="#main">Skip to content</a>
-<main id="main">
-<section class="hero" id="top">
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <h1 id="heroTitle"><span class="line">Execution</span><span class="line">for the agent</span><span class="line">economy.</span></h1>
-    <p class="lead">Spacexium is an equity-powered execution layer for autonomous agents. Every agent runs with its own treasury, its own keys and its own limits, and every transaction settles on Elysium. An independent EVM L3, built to be inspected.</p>
-    <div class="chip-row">
-      <button class="chip" data-ca type="button"><b>$SPACEXIUM</b><span class="ca" data-hero-ca>CA · soon</span><span class="tag">Project token</span></button>
-      <span class="chip"><b>XIUM</b><span class="ca">native gas</span><span class="tag">L3</span></span>
-    </div>
-    <div class="ctas">
-      <a href="/app/" class="btn btn-dark"><span class="lbl"><span>Launch an agent</span><span>Launch an agent</span></span><svg class="arrow"><use href="#arr"/></svg></a>
-      <a href="/technology/" class="btn btn-light"><span class="lbl"><span>How it works</span><span>How it works</span></span></a>
-    </div>
+<body>
+  <div class="page" id="top">
+    <header class="topbar wrap">
+      <a class="brand" href="#top" aria-label="Owlysium home">
+        <span class="brand-mark" data-owl="mini"></span>
+        Owlysium
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#about">about</a>
+        <a href="#ask">ask Owly</a>
+        <a href="#pfps">PFPs</a>
+      </nav>
+      <a class="btn btn-buy" href="#" data-buy target="_blank" rel="noopener noreferrer">buy $OWLY <span aria-hidden="true">↗</span></a>
+    </header>
 
-    <div class="ticker" id="ticker">
-      <div class="tk"><div class="tk-h"><span class="ic"><img src="assets/elysium.png" alt="" width="22" height="22">Elysium block</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-block"><span class="s">—</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><img src="assets/elysium.png" alt="" width="22" height="22">Block time</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-time"><span class="s">—</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><img src="assets/elysium.png" alt="" width="22" height="22">Gas price</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-gas"><span class="s">—</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><img src="assets/elysium.png" alt="" width="22" height="22">Txs / block</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-txs"><span class="s">—</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><img src="assets/elysium.png" alt="" width="22" height="22">Gas used</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-used"><span class="s">—</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><img src="assets/elysium.png" alt="" width="22" height="22">Transfer cost</span><span class="tk-d live">live</span></div><div class="tk-v" id="t-cost"><span class="s">—</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><span class="sx"><svg><use href="#logo"/></svg></span>Chain ID</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="s">99901&thinsp;</span><span class="b">0077</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><span class="sx"><svg><use href="#logo"/></svg></span>Native gas</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="b">XIUM</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><span class="sx"><svg><use href="#logo"/></svg></span>Parent</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="s">Elysium ·&nbsp;</span><span class="b">99901</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><span class="sx"><svg><use href="#logo"/></svg></span>Data posted</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="b">Batches</span><span class="u">to Elysium</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><span class="sx"><svg><use href="#logo"/></svg></span>Agent keys</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="b">Scoped</span><span class="u">session keys</span></div></div>
-      <div class="tk"><div class="tk-h"><span class="ic"><span class="sx"><svg><use href="#logo"/></svg></span>Agents</span><span class="tk-d spec">L3</span></div><div class="tk-v"><span class="b">Vaults</span><span class="u">live on Elysium</span></div></div>
-    </div>
-    <div class="hero-foot"></div>
-  </div>
-</section>
-<section class="pa sec" id="network">
-  <div class="wrap pa-grid">
-    <div class="pa-left">
-      <div class="eyebrow reveal">The problem</div>
-      <h2 class="h2 reveal d1">Agents that move money <span class="g">raise tough</span> questions.</h2>
-      <div class="qs" id="qs">
-        <button class="q reveal" data-i="1"><span class="n">01</span><span class="t">Who holds the capital an agent trades with?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Non-custodial agent vaults</span><span>Non-custodial agent vaults</span><span>Non-custodial agent vaults</span></span></button>
-        <button class="q reveal" data-i="2"><span class="n">02</span><span class="t">Who decides what an agent is allowed to sign?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Scoped session keys</span><span>Scoped session keys</span><span>Scoped session keys</span></span></button>
-        <button class="q reveal" data-i="3"><span class="n">03</span><span class="t">Who pays for an agent's work, and who earns from it?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Equity-powered gas</span><span>Equity-powered gas</span><span>Equity-powered gas</span></span></button>
-        <button class="q reveal" data-i="4"><span class="n">04</span><span class="t">What happens when an agent goes off script?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Hard limits and a kill switch</span><span>Hard limits and a kill switch</span><span>Hard limits and a kill switch</span></span></button>
-        <button class="q reveal" data-i="5"><span class="n">05</span><span class="t">Can anyone check what an agent actually did?</span><span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span><span class="mq"><span>Receipts settled on Elysium</span><span>Receipts settled on Elysium</span><span>Receipts settled on Elysium</span></span></button>
-      </div>
-    </div>
-    <div class="answer reveal d2">
-      <svg class="ring-art" style="color:#fff"><use href="#planet-line"/></svg>
-      <div class="ey" id="ansEy">The answer</div>
-      <div class="body swap" id="ansBody">
-        <h3>Spacexium answers every one <span class="g">before an agent signs.</span></h3>
-        <p>Each agent runs from an open-source vault on Spacexium, never with us. Its keys are scoped by the owner, its gas is funded by its own <b>equity treasury</b>, and every batch it produces is <b>posted to Elysium</b> where anyone can verify it.</p>
-      </div>
-      <div class="stats">
-        <div>Settles on<strong>Elysium</strong></div>
-        <div>Vaults<strong>Live</strong></div>
-        <div>Gas token<strong>XIUM</strong></div>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="net sec">
-  <div class="wrap">
-    <div class="eyebrow reveal">The network</div>
-    <h2 class="h2 reveal d1">One chain for agents. <br><span class="g">Many rails on the way.</span></h2>
-    <p class="sub reveal d2">Spacexium starts with the base every agent needs: an EVM it already speaks, a cheap place to execute and a parent chain to settle on. Agent rails come next, then the ecosystem built on them.</p>
-    <div class="net-card reveal d2">
-      <div class="net-col">
-        <h4><span class="dot on"></span>Network identity</h4>
-        <div class="kv"><span class="k">Chain ID</span><span class="m">Spacexium L3</span><span class="v copyable" data-copy="999010077">999010077</span></div>
-        <div class="kv"><span class="k">Gas currency</span><span class="m">Native on L3</span><span class="v">XIUM</span></div>
-        <div class="kv"><span class="k">Settles on</span><span class="m">Parent chain</span><span class="v">Elysium · 99901</span></div>
-        <div class="kv"><span class="k">Parent gas</span><span class="m">Paid on Elysium</span><span class="v">HYPE</span></div>
-        <div class="kv"><span class="k">Parent RPC</span><span class="m">Public, free</span><span class="v copyable" data-copy="https://rpc.elysium.kinetiq.xyz">rpc.elysium.kinetiq.xyz</span></div>
-        <div class="kv"><span class="k">Execution</span><span class="m">EVM equivalent</span><span class="v">Solidity · Vyper</span></div>
-        <p class="net-note">Click a value to copy it.</p>
-      </div>
-      <div class="net-col">
-        <h4>Next: agent rails</h4>
-        <div class="chips">
-          <span><i class="bullet"></i>Agent vaults <em>v1</em></span>
-          <span><i class="bullet"></i>Session keys <em>v1</em></span>
-          <span><i class="bullet"></i>Spend limits <em>v1</em></span>
-          <span><i class="bullet"></i>Equity treasury <em>v1</em></span>
-          <span><i class="bullet"></i>Gas paymaster <em>v1</em></span>
-          <span><i class="bullet"></i>Kill switch <em>v1</em></span>
-          <span><i class="bullet"></i>Agent registry <em>v2</em></span>
-          <span><i class="bullet"></i>Pay-per-call <em>v2</em></span>
-          <span><i class="bullet"></i>Revenue split <em>v2</em></span>
-          <span><i class="bullet"></i>Bridge to Elysium <em>v2</em></span>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <canvas class="stars" aria-hidden="true"></canvas>
+        <h1 class="hero-name" id="title" aria-label="OWLYSIUM">
+          <svg viewBox="0 0 1680 230" aria-hidden="true"><text x="6" y="210" textLength="1668" lengthAdjust="spacingAndGlyphs">OWLYSIUM</text></svg>
+        </h1>
+
+        <svg class="hero-scene" viewBox="0 0 1600 800" aria-hidden="true">
+          <defs>
+            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#fff4d6" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="islandTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8ef0c4"/><stop offset="1" stop-color="#47c79b"/>
+            </linearGradient>
+            <linearGradient id="islandRock" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5a4bb0"/><stop offset="1" stop-color="#2a2170"/>
+            </linearGradient>
+          </defs>
+          <circle cx="1300" cy="330" r="260" fill="url(#moonGlow)"/>
+          <circle class="moon" cx="1300" cy="330" r="120" fill="#fff1cf"/>
+          <circle cx="1255" cy="300" r="20" fill="#f3dfb2"/><circle cx="1335" cy="370" r="28" fill="#f3dfb2"/><circle cx="1340" cy="285" r="11" fill="#f3dfb2"/>
+
+          <g class="float-wrap" transform="translate(560 -60) scale(.8)"><g class="float float-a">
+            <path d="M120 600 Q250 560 380 600 L330 660 Q250 720 170 660Z" fill="url(#islandRock)" stroke="#120e2e" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M110 600 Q250 548 390 600 Q250 622 110 600Z" fill="url(#islandTop)" stroke="#120e2e" stroke-width="5" stroke-linejoin="round"/>
+          </g></g>
+          <g transform="translate(-280 40)"><g class="float float-b">
+            <path d="M560 690 Q620 670 680 690 L655 722 Q620 748 585 722Z" fill="url(#islandRock)" stroke="#120e2e" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M552 690 Q620 662 688 690 Q620 702 552 690Z" fill="url(#islandTop)" stroke="#120e2e" stroke-width="4" stroke-linejoin="round"/>
+          </g></g>
+
+          <!-- Owly's island -->
+          <g class="float float-main">
+            <path d="M960 680 Q1180 620 1420 680 L1360 760 Q1300 830 1190 838 Q1080 830 1020 760Z" fill="url(#islandRock)" stroke="#120e2e" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M1110 800 L1130 860 L1150 806 M1230 812 L1240 870 L1262 800" fill="none" stroke="#2a2170" stroke-width="10" stroke-linecap="round"/>
+            <path d="M945 680 Q1180 600 1435 680 Q1190 712 945 680Z" fill="url(#islandTop)" stroke="#120e2e" stroke-width="6" stroke-linejoin="round"/>
+            <!-- little lamp post -->
+            <path d="M1385 668 V560" stroke="#120e2e" stroke-width="8" stroke-linecap="round"/>
+            <circle class="lamp" cx="1385" cy="548" r="18" fill="#ffd36e" stroke="#120e2e" stroke-width="5"/>
+            <!-- book stack -->
+            <g stroke="#120e2e" stroke-width="5" stroke-linejoin="round">
+              <rect x="990" y="640" width="96" height="22" rx="4" fill="#ff8fb1"/>
+              <rect x="998" y="620" width="84" height="20" rx="4" fill="#7fd3ff"/>
+              <rect x="992" y="600" width="90" height="20" rx="4" fill="#ffd36e"/>
+            </g>
+            <foreignObject x="1060" y="300" width="300" height="390">
+              <button xmlns="http://www.w3.org/1999/xhtml" class="owl-hero" type="button" aria-label="Poke Owly" data-owl="hero"></button>
+            </foreignObject>
+          </g>
+        </svg>
+
+        <div class="bubble" role="status" aria-live="polite" hidden></div>
+
+        <div class="intro">
+          <p>The smartest little owl on Elysium.</p>
+          <div class="hero-controls">
+            <div class="actions">
+              <a class="btn btn-buy btn-lg" href="#" data-buy target="_blank" rel="noopener noreferrer">Buy $OWLY <span aria-hidden="true">↗</span></a>
+              <a class="btn btn-ghost btn-lg" href="#" data-x target="_blank" rel="noopener noreferrer">Follow on X</a>
+            </div>
+            <button class="ca-pill" type="button" aria-label="Copy contract address">
+              <strong class="ca-label">CA</strong>
+              <span class="ca-value" data-ca></span>
+              <span class="ca-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10.5" height="10.5" rx="2"/><path d="M12.8 6.8V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v6.3a2 2 0 0 0 2 2h2.3"/></svg>
+              </span>
+            </button>
+          </div>
         </div>
-        <p class="net-note">Rails ship in order. Each one is published with its contract source.</p>
+      </section>
+
+      <div class="wrap">
+        <section class="features" id="about" aria-label="About Owly">
+          <article class="card card-idea">
+            <div class="card-art" data-owl="feature" data-acc="cap" data-bg="#ffe3a3"></div>
+            <div>
+              <h2>A simple idea</h2>
+              <p>A tiny owl with big brains, born on Elysium.</p>
+            </div>
+          </article>
+          <article class="card card-community">
+            <div class="card-art trio">
+              <span data-owl="feature" data-acc="headphones" data-bg="#b9f3da"></span>
+              <span data-owl="feature" data-acc="glasses" data-bg="#c9c3ff"></span>
+              <span data-owl="feature" data-acc="crown" data-bg="#ffc6d8"></span>
+            </div>
+            <div>
+              <h2>A real community</h2>
+              <p>A flock of night owls building after dark</p>
+            </div>
+          </article>
+          <article class="card card-culture">
+            <div class="card-art" data-owl="feature" data-acc="scarf" data-bg="#bfe6ff"></div>
+            <div>
+              <h2>For the culture</h2>
+              <p>Memes, art, videos<br>and good hoots</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="ask" id="ask" aria-labelledby="ask-title">
+          <div class="ask-owl" data-owl="feature" data-acc="glasses" data-bg="transparent"></div>
+          <div class="ask-box">
+            <h2 id="ask-title">Ask Owly anything</h2>
+            <p class="ask-sub">He reads every book on Elysium at night. Keep it short, he's tiny.</p>
+            <div class="chat" aria-live="polite">
+              <div class="msg msg-owl">Hoo! I'm Owly. Ask me about Elysium, the flock, or life as a very small genius.</div>
+            </div>
+            <form class="chat-form">
+              <label class="sr-only" for="chat-input">Your question</label>
+              <input id="chat-input" name="q" autocomplete="off" maxlength="300" placeholder="What makes Elysium special?">
+              <button class="btn btn-buy" type="submit">Ask</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="pfp" id="pfps" aria-labelledby="pfp-title">
+          <div class="pfp-preview">
+            <div class="pfp-stage" data-owl="pfp"></div>
+          </div>
+          <div class="pfp-controls">
+            <h2 id="pfp-title">Which Owly are you?</h2>
+            <p>Build your own, then download it for X or wherever you post.</p>
+            <fieldset>
+              <legend>Gear</legend>
+              <div class="chips" data-group="acc"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Feathers</legend>
+              <div class="chips swatches" data-group="body"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Sky</legend>
+              <div class="chips swatches" data-group="bg"></div>
+            </fieldset>
+            <div class="actions">
+              <button class="btn btn-buy btn-lg" type="button" data-download>Download PNG <span aria-hidden="true">↓</span></button>
+              <button class="btn btn-ghost-dark btn-lg" type="button" data-random>Surprise me</button>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="net-col">
-        <h4>Then: the ecosystem</h4>
-        <div class="chips sm">
-          <span>Trading agents</span><span>Research agents</span><span>Market makers</span><span>Data oracles</span><span>Launch agents</span><span>Treasury bots</span><span>Social agents</span><span>Indexers</span><span>Explorers</span><span>Wallets</span>
+    </main>
+
+    <div class="wrap">
+      <footer class="join" aria-labelledby="join-title">
+        <svg class="join-scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b1f6e"/><stop offset=".55" stop-color="#9b5fc0"/><stop offset="1" stop-color="#ffb38a"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="420" fill="url(#dusk)"/>
+          <circle cx="600" cy="330" r="90" fill="#ffd9a0"/>
+          <path d="M0 340 Q300 300 600 335 T1200 330 V420 H0Z" fill="#3b2a86"/>
+          <path d="M0 370 Q320 345 640 372 T1200 368 V420 H0Z" fill="#241a5c"/>
+          <path d="M380 352 Q600 326 820 352" fill="none" stroke="#120e2e" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+        <div class="join-flock">
+          <span data-owl="back"></span><span data-owl="back" data-body="#ff8fb1"></span><span data-owl="back" data-body="#47c79b"></span>
         </div>
-        <p class="net-note">Building an agent? Bring your EVM tools; nothing new to learn.</p>
+        <div class="join-copy">
+          <h2 id="join-title">Join the<br>Owly Flock</h2>
+          <div class="actions">
+            <a class="btn btn-ghost btn-lg" href="#" data-chat target="_blank" rel="noopener noreferrer">Join the Chat</a>
+          </div>
+        </div>
+      </footer>
+      <div class="disclaimer">
+        <p><strong>$OWLY</strong> is a community-run memecoin on Elysium, made for fun. It has no intrinsic value and no promise of financial return.</p>
+        <p>Crypto assets are very volatile and you can lose everything you put in. Nothing on this page is financial advice. Always check the contract address on the official X account. Fake tokens are common.</p>
       </div>
     </div>
   </div>
-</section>
-<section class="steps sec" id="how">
-  <div class="wrap">
-    <div class="eyebrow reveal">Execution &amp; settlement</div>
-    <h2 class="h2 reveal d1">From signature to settlement<br><span class="g">in four steps.</span></h2>
-    <p class="sub reveal d2">No new language, no new wallet. An agent signs like any EVM account, its vault checks the policy, and Elysium keeps the record.</p>
-    <div class="step-grid">
-      <article class="stp big reveal"><div class="grid-bg"></div><img class="art" src="/assets/img/planet.webp" alt=""><span class="glow"></span><span class="tag">session key · scoped</span>
-        <span class="num">1</span><h3>Sign</h3>
-        <p>The agent's session key signs the destination, the amount and the network fee. Anything outside the limits its owner set is refused by the vault before a single wei moves.</p>
-        <div class="meta"><span>cap <b>daily</b></span><span>expiry <b>on chain</b></span><span>targets <b>allow-list</b></span></div></article>
-      <article class="stp reveal d1"><div class="grid-bg"></div><img class="art r" src="/assets/img/stack.webp" alt=""><span class="glow"></span>
-        <span class="num">2</span><h3>Execute</h3>
-        <p>The vault runs the call and charges it to the agent's daily budget, funded by its equity treasury.</p></article>
-      <article class="stp reveal d2"><div class="grid-bg"></div><img class="art r" src="/assets/img/ring.webp" alt=""><span class="glow"></span>
-        <span class="num">3</span><h3>Publish</h3>
-        <p>Every execution emits a receipt. On the L3, transaction data is batched and posted to Elysium.</p></article>
-      <article class="stp wide reveal d3"><div class="grid-bg"></div><img class="art r" src="/assets/img/coin.webp" alt=""><span class="glow"></span>
-        <span class="num">4</span><h3>Confirm</h3>
-        <p>The receipt is final on Elysium. Anyone can open it in the explorer: which agent, which target, how much, and what it left in the treasury.</p>
-        <div class="meta"><span>settles on <b>Elysium · 99901</b></span><span>gas <b>HYPE</b></span></div></article>
-    </div>
-  </div>
-</section>
-<section class="pages sec">
-  <div class="wrap">
-    <div class="eyebrow reveal">Explore Spacexium</div>
-    <h2 class="h2 reveal d1">Everything here works.<br><span class="g">Pick a door.</span></h2>
-    <div class="page-grid">
-      <a class="pcard dk reveal" href="/app/"><img class="pimg" src="/assets/img/planet.webp" alt=""><span class="k">/app</span><h3>Agent vaults <svg><use href="#arr"/></svg></h3><p>Deploy an agent, fund its equity, give it a scoped key. Real contracts on Elysium.</p></a>
-      <a class="pcard reveal d1" href="/explorer/"><span class="live">live</span><span class="k">/explorer</span><h3>Explorer <svg><use href="#arr"/></svg></h3><p>Blocks, transactions and addresses on Elysium, straight from the RPC.</p></a>
-      <a class="pcard reveal d2" href="/technology/"><span class="k">/technology</span><h3>Technology <svg><use href="#arr"/></svg></h3><p>Architecture, the transaction lifecycle and what gas really costs.</p></a>
-      <a class="pcard reveal" href="/developers/"><span class="k">/developers</span><h3>Developers <svg><use href="#arr"/></svg></h3><p>Your first RPC call, network config and the contract ABIs.</p></a>
-      <a class="pcard reveal d1" href="/docs/"><span class="k">/docs</span><h3>Documentation <svg><use href="#arr"/></svg></h3><p>How vaults, equity shares and session keys work, line by line.</p></a>
-      <a class="pcard dk reveal d2" href="/docs/#faq"><img class="pimg" src="/assets/img/coin.webp" alt=""><span class="k">/docs#faq</span><h3>Questions <svg><use href="#arr"/></svg></h3><p>Gas, tokens, safety and what is live today.</p></a>
-    </div>
-  </div>
-</section>
-<section class="faq sec" id="questions">
-  <div class="wrap faq-grid">
-    <div>
-      <div class="eyebrow reveal">A few details</div>
-      <h2 class="h2 reveal d1">Questions<br>people ask first.</h2>
-    </div>
-    <div class="reveal d2" id="faq">
-      <div class="fq open"><button aria-expanded="true">What does "equity-powered" mean?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Each agent on Spacexium has an equity treasury: shares that holders fund. That treasury pays the agent's gas through a paymaster, and the revenue the agent earns flows back to its holders. The agent works on capital it was given, not on a card attached to a server.</p></div></div></div>
-      <div class="fq"><button aria-expanded="false">What pays for gas?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Transactions on Spacexium use native XIUM. Transactions on Elysium use HYPE. Part of every Spacexium fee covers posting its data to Elysium.</p></div></div></div>
-      <div class="fq"><button aria-expanded="false">Why an L3 on Elysium?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Agents make many small transactions. An L3 gives them cheap, dedicated block space with rules designed for them, while Elysium keeps the history and the settlement. Developers keep the EVM tools they already use.</p></div></div></div>
-      <div class="fq"><button aria-expanded="false">Is Spacexium live?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Spacexium is in build and its mainnet opens soon. Everything marked live on this page reads Elysium, its parent chain, in real time. Values marked L3 are the network's specification.</p></div></div></div>
-      <div class="fq"><button aria-expanded="false">Is there a token?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>Two distinct assets. $SPACEXIUM is the project token, the community layer. XIUM is the native gas of the Spacexium chain. The contract address is published only on this site and the official X account.</p></div></div></div>
-      <div class="fq"><button aria-expanded="false">Can an agent drain its owner?<span class="pl"><svg width="11" height="11"><use href="#plus"/></svg></span></button><div class="a"><div><p>No. An agent signs with a session key limited to the contracts, amounts and time window its owner chose. The vault enforces those limits on chain, and the owner can revoke the key in one transaction.</p></div></div></div>
-    </div>
-  </div>
-</section>
-</main>
-<script src="/assets/config.js"></script>
-<script src="/assets/site.js"></script>
-<script src="/assets/home.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module" src="/assets/glass.js"></script>
+  <script src="config.js"></script>
+  <script src="owl.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
