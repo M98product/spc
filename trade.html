@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icarus — Terminal</title>
+<meta name="description" content="Tradez les perpétuels en long ou en short, avec 1 % de frais à l’ouverture et rien d’autre.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html"><i></i>Icarus</a>
+  <nav aria-label="Principal">
+    <a href="trade.html" class="on">Terminal</a>
+    <a href="index.html#frais">Frais</a>
+    <a href="index.html#marche">Comment ça marche</a>
+  </nav>
+  <span class="sp"></span>
+  <span class="feed down" id="feed"><i></i><span>Connexion au flux…</span></span>
+  <button class="pill" id="walletBtn">Connecter un wallet</button>
+</header>
+<div class="testnote"><span><b>Mode test.</b> Les prix sont ceux du marché réel ; les USDC sont fictifs et aucune transaction n’est envoyée on-chain.</span></div>
+
+<div class="mkt">
+  <button class="pick" id="pick" aria-haspopup="listbox" aria-expanded="false">
+    <span id="pickName">BTC</span><small>Perp</small>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <div class="px" id="px">—</div>
+  <div class="stats">
+    <div><span>Variation 24 h</span><b id="sChg">—</b></div>
+    <div><span>Prix oracle</span><b id="sOracle">—</b></div>
+    <div><span>Financement / h</span><b id="sFund">—</b></div>
+    <div><span>Intérêt ouvert</span><b id="sOi">—</b></div>
+    <div><span>Volume 24 h</span><b id="sVol">—</b></div>
+    <div><span>Levier max</span><b id="sLev">—</b></div>
+  </div>
+  <div class="menu" id="menu" role="listbox" hidden></div>
+</div>
+
+<main class="desk">
+  <section class="chart" aria-label="Graphique">
+    <div class="fallback" id="tvFallback">Chargement du graphique TradingView…</div>
+    <div id="tv" style="height:100%"></div>
+  </section>
+
+  <section class="book" aria-label="Carnet d’ordres">
+    <div class="ph">Carnet <span>Prix et taille</span></div>
+    <ol class="asks" id="asks"></ol>
+    <div class="mid"><b id="bookMid">—</b><span class="dim" id="bookSpread"></span></div>
+    <ol class="bids" id="bids"></ol>
+  </section>
+
+  <section class="ticket" aria-label="Passer un ordre">
+    <div class="sides" role="group" aria-label="Sens">
+      <button data-side="long" aria-pressed="true">Long</button>
+      <button data-side="short" aria-pressed="false">Short</button>
+    </div>
+    <div class="types" role="tablist">
+      <button role="tab" data-type="market" aria-selected="true">Au marché</button>
+      <button role="tab" data-type="limit" aria-selected="false">Limite</button>
+    </div>
+    <div class="fld" id="limitFld" hidden>
+      <div class="lab"><span>Prix limite</span><button type="button" id="limitNow">Prix actuel</button></div>
+      <div class="inp"><input id="limitPx" inputmode="decimal" autocomplete="off" placeholder="0"><span>USD</span></div>
+    </div>
+    <div class="fld">
+      <div class="lab"><span>Mise</span><span>Disponible : <b class="num" id="avail">—</b></span></div>
+      <div class="inp"><input id="margin" inputmode="decimal" autocomplete="off" placeholder="0,00" value="100"><span>USDC</span></div>
+      <div class="quick" id="quick"><button data-f=".25">25 %</button><button data-f=".5">50 %</button><button data-f=".75">75 %</button><button data-f="1">Max</button></div>
+    </div>
+    <div class="fld">
+      <div class="lab"><span>Levier</span><span id="levMax"></span></div>
+      <div class="lev">
+        <input type="range" id="levR" min="1" max="40" step="1" value="5" aria-label="Levier">
+        <div class="inp"><input id="levN" inputmode="numeric" value="5" aria-label="Levier"><span>x</span></div>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="stopsOn"> Take-profit et stop-loss</label>
+    <div class="two" id="stopsFld" hidden>
+      <div class="inp"><input id="tp" inputmode="decimal" autocomplete="off" placeholder="TP"><span>USD</span></div>
+      <div class="inp"><input id="sl" inputmode="decimal" autocomplete="off" placeholder="SL"><span>USD</span></div>
+    </div>
+    <dl class="sum">
+      <div><dt>Prix d’entrée estimé</dt><dd id="qPx">—</dd></div>
+      <div><dt>Taille de la position</dt><dd id="qSize">—</dd></div>
+      <div><dt>Prix de liquidation</dt><dd id="qLiq">—</dd></div>
+      <div><dt>Frais d’ouverture (<span id="feePct">1</span> %)</dt><dd id="qFee">—</dd></div>
+      <div><dt>Frais de clôture</dt><dd id="qClose">—</dd></div>
+      <div class="tot"><dt>Débité du solde</dt><dd id="qCost">—</dd></div>
+    </dl>
+    <button class="go long" id="submit">Ouvrir un long</button>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section class="tabs" aria-label="Positions et ordres">
+    <div class="th" role="tablist">
+      <button role="tab" data-tab="pos" aria-selected="true">Positions<b id="nPos">0</b></button>
+      <button role="tab" data-tab="ord" aria-selected="false">Ordres en attente<b id="nOrd">0</b></button>
+      <button role="tab" data-tab="his" aria-selected="false">Historique</button>
+    </div>
+    <div class="scroll" id="tabBody"></div>
+  </section>
+
+  <section class="side" aria-label="Compte">
+    <h2>Compte</h2>
+    <div class="eq"><span id="aEq">—</span><small>USDC de test</small></div>
+    <dl>
+      <div><dt>Solde disponible</dt><dd id="aBal">—</dd></div>
+      <div><dt>Marge engagée</dt><dd id="aUsed">—</dd></div>
+      <div><dt>Réservé aux ordres</dt><dd id="aRes">—</dd></div>
+      <div><dt>Gain ou perte latent</dt><dd id="aPnl">—</dd></div>
+      <div><dt>Frais payés</dt><dd id="aFees">—</dd></div>
+    </dl>
+    <div class="row">
+      <button class="act" id="faucet">Recevoir 10 000 USDC de test</button>
+      <button class="act" id="resetAcct">Remettre à zéro</button>
+    </div>
+  </section>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="modal"></div>
+
+<script src="js/config.js"></script>
+<script src="js/feed.js"></script>
+<script src="js/wallet.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

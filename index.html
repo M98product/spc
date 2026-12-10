@@ -1,116 +1,152 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1c1f45">
-  <title>Owlysium | Meet Owly</title>
-  <meta name="description" content="Owly is a small, very smart owl living on Elysium. Chat with him, pick your character, join the flock.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.add("ready")},8000)</script>
-  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
-  <link rel="modulepreload" href="vendor/three.module.min.js">
-  <link rel="modulepreload" href="owl3d.js">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icarus — Les perpétuels pour ceux qui ont une conviction</title>
+<meta name="description" content="Long ou short sur les perpétuels crypto. 1 % de frais à l’ouverture, rien ensuite. Connectez votre wallet et tradez sur les prix du marché réel.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="home">
-  <div class="loader" role="status" aria-live="polite" aria-label="Loading">
-    <div class="loader-inner">
-      <span class="loader-pct" data-pct>0%</span>
-      <div class="loader-bar"><i></i></div>
-      <span class="loader-label">Owlysium</span>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html"><i></i>Icarus</a>
+  <nav aria-label="Principal">
+    <a href="trade.html">Terminal</a>
+    <a href="#frais">Frais</a>
+    <a href="#marche">Comment ça marche</a>
+  </nav>
+  <span class="sp"></span>
+  <span class="feed down" id="feed"><i></i><span>Connexion au flux…</span></span>
+  <a class="pill" href="trade.html">Ouvrir le terminal</a>
+</header>
+
+<main>
+<section class="hero">
+  <div class="sunset" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs><radialGradient id="sg" cx="42%" cy="40%"><stop offset="0" stop-color="#F8D272"/><stop offset=".7" stop-color="#E5A320"/><stop offset="1" stop-color="#D08E12"/></radialGradient></defs>
+      <g fill="none" stroke="#17202E" stroke-opacity=".16"><circle cx="200" cy="200" r="198"/><circle cx="200" cy="200" r="176"/><circle cx="200" cy="200" r="154"/><circle cx="200" cy="200" r="132"/></g>
+      <g id="rays" stroke="#17202E" stroke-opacity=".28" stroke-width=".8"></g>
+      <circle cx="200" cy="200" r="104" fill="url(#sg)"/>
+    </svg>
+  </div>
+  <svg class="feather f1" viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg>
+  <svg class="feather f2" viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg>
+  <svg class="feather f3" viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fth" viewBox="0 0 60 150">
+    <path d="M30 4C10 30 4 70 14 112c4 10 10 16 16 20 6-4 12-10 16-20C56 70 50 30 30 4Z" fill="#F3F6F5" stroke="#17202E" stroke-width="1.1"/>
+    <path d="M30 6v142M30 34 17 46M30 52 13 68M30 72 13 90M30 92 17 108M30 34l13 12M30 52l17 16M30 72l17 18M30 92l13 16" fill="none" stroke="#17202E" stroke-width=".8" stroke-opacity=".55"/>
+  </symbol></svg>
+  <div class="wrap">
+    <h1>Volez aussi haut que votre conviction.</h1>
+    <p class="lead">Icarus est un terminal de perpétuels : vous prenez un long ou un short avec levier, vous payez 1 % à l’ouverture, puis plus rien. Pas de frais à la sortie, pas d’abonnement.</p>
+    <div class="cta">
+      <a class="pill sun" href="trade.html">Ouvrir le terminal</a>
+      <a class="pill ghost" href="#frais">Calculer mes frais</a>
     </div>
   </div>
-  <header data-site-header></header>
+</section>
 
-  <main>
-    <section class="hero" aria-labelledby="title">
-      <canvas class="sky" aria-hidden="true"></canvas>
-      <h1 class="hero-name" id="title" aria-label="OWLYSIUM">
-        <svg viewBox="0 0 1680 250" aria-hidden="true"><text x="4" y="232" textLength="1672" lengthAdjust="spacingAndGlyphs">OWLYSIUM</text></svg>
-      </h1>
-      <div class="hero-3d" id="hero3d" role="img" aria-label="Owly, a small 3D owl sitting on a branch. Click him."></div>
-      <div class="bubble" role="status" aria-live="polite" hidden></div>
-      <div class="intro">
-        <p>The smartest little owl on Elysium</p>
-        <div class="hero-controls">
-          <div class="actions">
-            <a class="btn btn-lime" href="chat.html">Talk to Owly <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-cream" data-x target="_blank" rel="noopener noreferrer">Follow on X</a>
-          </div>
-          <button class="ca-pill" type="button" aria-label="Copy contract address">
-            <strong>CA</strong>
-            <span class="ca-value" data-ca></span>
-            <span class="ca-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10.5" height="10.5" rx="2"/><path d="M12.8 6.8V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v6.3a2 2 0 0 0 2 2h2.3"/></svg></span>
-          </button>
-        </div>
+<section class="tape" aria-label="Prix en direct">
+  <ul id="tape"></ul>
+  <p>Prix des perpétuels lus en direct sur l’API publique de Hyperliquid.</p>
+</section>
+
+<section class="sec" id="frais">
+  <div class="wrap">
+    <h2><span class="cap">U</span>n pour cent, une seule fois.</h2>
+    <p class="intro">Les frais sont calculés sur la taille totale de la position, c’est-à-dire la mise multipliée par le levier. Plus le levier est haut, plus ils pèsent sur votre mise : réglez les curseurs pour le voir avant de trader.</p>
+    <div class="feecalc">
+      <div>
+        <div class="fld"><div class="lab"><span>Mise</span><b id="cM">500 USDC</b></div><input type="range" id="cMr" min="10" max="5000" step="10" value="500" aria-label="Mise"></div>
+        <div class="fld"><div class="lab"><span>Levier</span><b id="cL">5x</b></div><input type="range" id="cLr" min="1" max="40" step="1" value="5" aria-label="Levier"></div>
+        <div class="fld" style="margin-bottom:0"><div class="lab"><span>Le marché bouge en votre faveur de</span><b id="cP">4 %</b></div><input type="range" id="cPr" min="-10" max="20" step=".5" value="4" aria-label="Mouvement du marché"></div>
       </div>
-    </section>
-
-    <div class="wrap">
-      <section class="features" id="about" aria-label="About Owly">
-        <article class="feature" data-reveal="0">
-          <div class="feature-art"><img data-render="professor" alt="Professor Owly in glasses and a graduation cap"></div>
-          <div><h2>A simple idea</h2><p>A small owl with a big brain, born on Elysium.</p></div>
-        </article>
-        <article class="feature" data-reveal="100">
-          <div class="feature-art trio"><img data-render="dj" alt="DJ Owly"><img data-render="king" alt="King Owly"><img data-render="cozy" alt="Cozy Owly"></div>
-          <div><h2>A real community</h2><p>A flock of night owls building after dark.</p></div>
-        </article>
-        <article class="feature" data-reveal="200">
-          <div class="feature-art"><img data-render="night" alt="Night Owly"></div>
-          <div><h2>For the culture</h2><p>Memes, art, videos<br>and good hoots.</p></div>
-        </article>
-      </section>
-
-      <section class="split split-chat" data-reveal="0" aria-labelledby="ask-title">
-        <div class="split-art"><img data-render="classic" data-zoom="1.05" data-wave="1" data-happy="1" data-bg="#20234d" alt="Owly waving hello"></div>
-        <div class="split-copy">
-          <h2 id="ask-title">Ask Owly anything</h2>
-          <p>He reads every book on Elysium at night. Ask about the chain, the flock, or just say gm.</p>
-          <div class="prompts">
-            <a href="chat.html?q=What%20makes%20Elysium%20special%3F">What makes Elysium special?</a>
-            <a href="chat.html?q=Tell%20me%20an%20owl%20joke">Tell me an owl joke</a>
-            <a href="chat.html?q=Who%20are%20you%2C%20Owly%3F">Who are you, Owly?</a>
-          </div>
-          <a class="btn btn-lime" href="chat.html">Open the chat <span aria-hidden="true">→</span></a>
-        </div>
-      </section>
-
-      <section class="pfp-picker" data-reveal="0" aria-labelledby="pfp-title">
-        <div class="fan">
-          <a href="characters.html#wizard" class="fan-card fan-left"><img data-render="wizard" alt="Wizard Owly"></a>
-          <a href="characters.html#classic" class="fan-card fan-center"><img data-render="classic" alt="Owly"></a>
-          <a href="characters.html#astro" class="fan-card fan-right"><img data-render="astro" alt="Astro Owly"></a>
-        </div>
-        <div class="pfp-intro">
-          <h2 id="pfp-title">Which Owly are you?</h2>
-          <p>Turn them in 3D, change the outfit, then download a PFP for X or a transparent sticker.</p>
-          <a class="btn btn-dark" href="characters.html">Browse characters <span aria-hidden="true">→</span></a>
-        </div>
-      </section>
-
-      <section class="join" data-reveal="0" aria-labelledby="join-title">
-        <canvas class="sky" data-night="0.55" aria-hidden="true"></canvas>
-        <svg class="join-ground" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 120 C 120 90 220 110 330 95 S 560 70 700 92 S 980 80 1200 100 V200 H0Z" fill="#2a2347"/>
-          <path d="M0 150 C 200 128 420 150 640 138 S 1000 126 1200 140 V200 H0Z" fill="#1a1630"/>
-        </svg>
-        <div class="join-flock">
-          <img data-render="classic" data-roty="0.3" data-happy="1" data-bg="none" alt="Owly">
-          <img data-render="dj" data-wave="1" data-happy="1" data-bg="none" alt="DJ Owly waving">
-          <img data-render="cozy" data-roty="-0.3" data-bg="none" alt="Cozy Owly">
-        </div>
-        <div class="join-copy">
-          <h2 id="join-title">Join the<br>Owly flock</h2>
-          <a class="btn btn-cream" data-chat target="_blank" rel="noopener noreferrer">Join the chat</a>
-        </div>
-      </section>
+      <div>
+        <h3>Frais d’ouverture</h3>
+        <div class="big" id="cFee">25,00</div>
+        <dl>
+          <div><dt>Taille de la position</dt><dd id="cN">—</dd></div>
+          <div><dt>Frais rapportés à la mise</dt><dd id="cR">—</dd></div>
+          <div><dt>Mouvement pour rembourser les frais</dt><dd>1,00 %</dd></div>
+          <div><dt>Résultat net après frais</dt><dd id="cNet">—</dd></div>
+        </dl>
+        <p class="say" id="cSay"></p>
+      </div>
     </div>
-  </main>
+  </div>
+</section>
 
-  <footer data-site-footer></footer>
-  <script src="config.js"></script>
-  <script type="module" src="home.js"></script>
+<section class="sec" id="marche" style="padding-top:0">
+  <div class="wrap">
+    <h2><span class="cap">T</span>rois gestes, de la connexion à la position.</h2>
+    <ol class="steps">
+      <li><h3>Connectez votre wallet</h3><p>MetaMask, Rabby ou tout wallet de navigateur. Une signature gratuite prouve que l’adresse est la vôtre ; elle devient votre compte.</p></li>
+      <li><h3>Choisissez un marché et un sens</h3><p>BTC, ETH, SOL et sept autres. Long si vous pensez que le prix monte, short s’il doit baisser, avec le levier de votre choix.</p></li>
+      <li><h3>Ouvrez, puis laissez courir</h3><p>Graphique TradingView, carnet d’ordres en direct, take-profit et stop-loss. Vous clôturez quand vous voulez, sans frais de sortie.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="truth">
+  <div class="wrap">
+    <h2>Ce qui est réel aujourd’hui, et ce qui ne l’est pas encore.</h2>
+    <div class="cols">
+      <div><h3>Réel</h3><p>Les prix, le carnet d’ordres, le financement et l’intérêt ouvert viennent du marché en direct. Le moteur applique les mêmes règles qu’une vraie bourse : marge isolée, liquidation, ordres limites, frais.</p></div>
+      <div><h3>Pas encore</h3><p>Les fonds. Chaque compte reçoit 10 000 USDC de test et aucun ordre ne part on-chain. Pour passer en argent réel, il faut un contrat de règlement audité : l’interface est prête à s’y brancher.</p></div>
+    </div>
+    <a class="pill sun" href="trade.html">Essayer avec 10 000 USDC de test</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Icarus, mode test. Rien ici n’est un conseil en investissement ; le trading à effet de levier peut faire perdre toute la mise.</span><span>Graphiques par TradingView, prix par Hyperliquid.</span></div></footer>
+
+<script src="js/config.js"></script>
+<script src="js/feed.js"></script>
+<script>
+(function () {
+  var C = window.ICARUS_CONFIG, $ = function (id) { return document.getElementById(id); };
+  var nf = function (x, a, b) { return x.toLocaleString('fr-FR', { minimumFractionDigits: a, maximumFractionDigits: b === undefined ? a : b }); };
+  var dec = function (x) { return x >= 1000 ? 1 : x >= 100 ? 2 : x >= 1 ? 4 : 6; };
+
+  // rayons du soleil
+  var g = '', i;
+  for (i = 0; i < 72; i++) { var a = i * Math.PI / 36, r1 = 112, r2 = i % 2 ? 126 : 150; g += '<line x1="' + (200 + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (200 + r1 * Math.sin(a)).toFixed(1) + '" x2="' + (200 + r2 * Math.cos(a)).toFixed(1) + '" y2="' + (200 + r2 * Math.sin(a)).toFixed(1) + '"/>'; }
+  $('rays').innerHTML = g;
+
+  // bandeau de prix
+  $('tape').innerHTML = C.MARKETS.map(function (m) { return '<li><a href="trade.html#' + m.coin + '"><b>' + m.coin + '</b><small data-c="' + m.coin + '"></small><span data-p="' + m.coin + '">—</span></a></li>'; }).join('');
+  function tape() {
+    C.MARKETS.forEach(function (m) {
+      var d = Feed.get(m.coin); if (!d || !d.mark) return;
+      document.querySelector('[data-p=' + m.coin + ']').textContent = nf(d.mark, dec(d.mark));
+      if (d.prev) { var c = (d.mark / d.prev - 1) * 100, el = document.querySelector('[data-c=' + m.coin + ']'); el.textContent = (c >= 0 ? '+' : '−') + nf(Math.abs(c), 2) + ' %'; el.className = c >= 0 ? 'up' : 'down'; }
+    });
+    var s = Feed.status(), f = $('feed'); f.className = 'feed ' + s;
+    f.lastElementChild.textContent = s === 'live' ? 'Prix en direct' : s === 'rest' ? 'Prix différés de quelques secondes' : 'Flux de prix interrompu';
+  }
+  var t = 0; Feed.on(function () { var n = Date.now(); if (n - t > 400) { t = n; tape(); } });
+  setInterval(tape, 2000); Feed.start();
+
+  // calculateur de frais
+  var rate = C.FEE_OPEN_BPS / 1e4, out = C.FEE_CLOSE_BPS / 1e4;
+  function calc() {
+    var m = +$('cMr').value, l = +$('cLr').value, p = +$('cPr').value / 100;
+    var n = m * l, fee = n * rate, gross = n * p, net = Math.max(-m, gross - n * (1 + p) * out) - fee;
+    $('cM').textContent = nf(m, 0) + ' USDC'; $('cL').textContent = l + 'x';
+    $('cP').textContent = (p >= 0 ? '+' : '−') + nf(Math.abs(p * 100), 1) + ' %';
+    $('cFee').textContent = nf(fee, 2);
+    $('cN').textContent = nf(n, 0) + ' USDC';
+    $('cR').textContent = nf(fee / m * 100, 0, 1) + ' % de la mise';
+    $('cNet').textContent = (net >= 0 ? '+' : '−') + nf(Math.abs(net), 2) + ' USDC';
+    $('cSay').textContent = p * l <= -1 + 1 / (2 * 40) ? 'À ce levier, un tel mouvement contre vous liquide la position : la mise est perdue, en plus des frais.' :
+      net >= 0 ? 'Une fois le premier pour cent franchi, tout le reste du mouvement est pour vous.' :
+      'Tant que le marché n’a pas bougé de 1 % dans votre sens, la position est sous l’eau du montant des frais.';
+  }
+  ['cMr', 'cLr', 'cPr'].forEach(function (id) { $(id).oninput = calc; }); calc();
+})();
+</script>
 </body>
 </html>
