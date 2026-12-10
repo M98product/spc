@@ -46,7 +46,17 @@ nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex;
 nav a { padding: 8px 18px; border-radius: 99px; font-weight: 800; font-size: 16px; }
 nav a:hover { background: #f0edff; }
 nav a[aria-current] { background: var(--ink); color: var(--lime); }
-.topbar .btn-buy { height: 44px; font-size: 16px; }
+.ca-chip { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px 0 18px; border-radius: 99px; background: var(--lime); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font-weight: 800; font-size: 16px; transition: transform .15s, box-shadow .15s; }
+.ca-chip:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.ca-chip:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.ca-chip-label { opacity: .7; }
+.ca-chip-value { font-family: "Fredoka", sans-serif; font-weight: 700; letter-spacing: .04em; }
+.ca-chip-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--lime); transition: background .2s; }
+.ca-chip-icon svg { width: 16px; height: 16px; }
+.ca-chip.copied .ca-chip-icon { background: #1f9d55; color: #fff; }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--ink); color: var(--lime); padding: 12px 20px; border-radius: 99px; font-weight: 800; box-shadow: 0 6px 0 rgba(18,14,46,.25); opacity: 0; pointer-events: none; z-index: 50; transition: opacity .2s, transform .2s; }
+.toast.show { animation: toast 2.2s ease forwards; }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 20px); } 10%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 10px); } }
 
 /* ---------- hero ---------- */
 .hero {
@@ -72,7 +82,9 @@ nav a[aria-current] { background: var(--ink); color: var(--lime); }
 .hero-controls { display: grid; gap: 12px; width: max-content; margin-top: 22px; }
 .hero-controls .actions { display: flex; gap: 12px; }
 .ca-pill { display: flex; align-items: center; gap: .8em; width: 0; min-width: 100%; padding: .5em 1em; background: var(--cream); color: var(--ink); border: 2px solid var(--ink); border-radius: 99px; font-size: 14px; }
-.ca-pill:disabled { cursor: default; }
+.ca-pill { cursor: pointer; transition: transform .15s; }
+.ca-pill:hover { transform: translateY(-1px); }
+.ca-pill.copied .ca-icon { color: #1f9d55; }
 .ca-value { font: .92em/1.2 ui-monospace, monospace; overflow-wrap: anywhere; text-align: left; min-width: 0; }
 .ca-icon { margin-left: auto; padding-left: .7em; border-left: 1px solid; display: flex; }
 .ca-icon svg { width: 1.1em; height: 1.1em; }
@@ -120,9 +132,12 @@ nav a[aria-current] { background: var(--ink); color: var(--lime); }
 /* ---------- join ---------- */
 .join { position: relative; margin-top: 48px; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 2.5; min-height: 340px; border: 3px solid var(--ink); container-type: inline-size; }
 .join-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-.join-flock { position: absolute; left: 50%; bottom: 3%; transform: translateX(-38%); display: flex; width: 44%; }
+.join-flock { position: absolute; left: 50%; bottom: -2%; transform: translateX(-30%); display: flex; align-items: flex-end; width: 50%; }
 .join-flock img { flex: 1; min-width: 0; margin-inline: -4%; }
-.join-flock img:nth-child(2) { transform: translateY(-4%); }
+.join-flock img:nth-child(2) { transform: translateY(-6%) scale(1.05); }
+.join-flock img { animation: bob 4s ease-in-out infinite; }
+.join-flock img:nth-child(2) { animation-delay: -1.3s; }
+.join-flock img:nth-child(3) { animation-delay: -2.6s; }
 .join-copy { position: absolute; left: 5%; top: 12%; }
 .join-copy h2 { font-size: clamp(36px, 6cqw, 76px); color: var(--cream); margin-bottom: 22px; }
 
@@ -230,7 +245,8 @@ legend small { text-transform: none; letter-spacing: 0; font-weight: 500; opacit
   nav a { padding: 7px 14px; font-size: 15px; }
   .brand { font-size: 24px; }
   .brand-mark { width: 36px; height: 36px; }
-  .topbar .btn-buy { height: 40px; font-size: 14px; padding: 0 14px; }
+  .ca-chip { height: 40px; font-size: 14px; padding-left: 14px; }
+  .ca-chip-icon { width: 26px; height: 26px; }
   .hero { width: calc(100% - 24px); aspect-ratio: auto; height: 680px; min-height: 0; }
   .hero-name { top: 3%; }
   .moon { width: 34%; top: 44%; right: 6%; }

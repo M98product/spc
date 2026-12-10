@@ -8,7 +8,7 @@ const byId = Object.fromEntries(PRESETS.map(p => [p.id, p]));
 for (const img of document.querySelectorAll('img[data-render]')) {
   const p = byId[img.dataset.render];
   const bg = img.dataset.bg === 'none' ? null : (img.dataset.bg || p.bg);
-  img.src = renderOwlImage(p, { size: 512, bg, rotY: +(img.dataset.roty || 0), zoom: +(img.dataset.zoom || 1.12) });
+  img.src = renderOwlImage(p, { size: 512, bg, rotY: +(img.dataset.roty || 0), zoom: +(img.dataset.zoom || 0.98), happy: !!img.dataset.happy, wave: +(img.dataset.wave || 0), gazeY: 0.1 });
 }
 
 // live hero

@@ -84,7 +84,7 @@ for (const p of PRESETS) {
   card.id = p.id;
   card.style.setProperty('--sky', p.bg);
   card.innerHTML = `
-    <div class="owl-card-art"><img src="${renderOwlImage(p, { size: 480, bg: p.bg, zoom: 1.2 })}" alt="${p.name}"></div>
+    <div class="owl-card-art"><img src="${renderOwlImage(p, { size: 480, bg: p.bg, zoom: 1.05, gazeY: 0.1 })}" alt="${p.name}"></div>
     <h3>${p.name}</h3>
     <p>${p.tag}</p>
     <div class="owl-card-actions">

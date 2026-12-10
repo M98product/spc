@@ -3,6 +3,8 @@ const cfg = window.OWLY_CONFIG || {};
 export { cfg };
 
 const page = document.body.dataset.page || 'home';
+const COPY_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10.5" height="10.5" rx="2.5"/><path d="M12.8 6.8V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v6.3a2 2 0 0 0 2 2h2.3"/></svg>';
+const CHECK_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>';
 const NAV = [
   ['home', 'index.html', 'home'],
   ['chat', 'chat.html', 'chat'],
@@ -20,7 +22,11 @@ if (header) {
     <nav aria-label="Main navigation">
       ${NAV.map(([id, href, label]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
     </nav>
-    <a class="btn btn-buy" data-buy target="_blank" rel="noopener noreferrer">buy $OWLY <span aria-hidden="true">↗</span></a>`;
+    <button class="ca-chip" type="button" data-ca-copy aria-label="Copy contract address">
+      <span class="ca-chip-label">CA:</span>
+      <span class="ca-chip-value" data-ca-short>SOON</span>
+      <span class="ca-chip-icon" aria-hidden="true">${COPY_ICON}</span>
+    </button>`;
 }
 
 const footer = document.querySelector('[data-site-footer]');
@@ -48,20 +54,32 @@ function setLink(sel, url) {
     else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.title = 'Coming soon'; }
   });
 }
+function toast(msg) {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+async function copyCA(iconEl) {
+  if (!cfg.ca) { toast('CA drops soon. Only trust our official X. 🦉'); return; }
+  try { await navigator.clipboard.writeText(cfg.ca); }
+  catch { window.prompt('Copy the contract address', cfg.ca); return; }
+  toast('CA copied!');
+  if (iconEl) {
+    iconEl.innerHTML = CHECK_ICON;
+    iconEl.parentElement.classList.add('copied');
+    setTimeout(() => { iconEl.innerHTML = COPY_ICON; iconEl.parentElement.classList.remove('copied'); }, 1600);
+  }
+}
 export function wireLinks() {
-  setLink('[data-buy]', cfg.buyUrl);
+  const short = cfg.ca ? cfg.ca.slice(0, 6) + '…' + cfg.ca.slice(-4) : 'SOON';
+  document.querySelectorAll('[data-ca-short]').forEach(el => (el.textContent = short));
+  document.querySelectorAll('[data-ca-copy]').forEach(b => (b.onclick = () => copyCA(b.querySelector('.ca-chip-icon'))));
   setLink('[data-x]', cfg.xUrl);
   setLink('[data-chat]', cfg.chatUrl);
   document.querySelectorAll('.ca-pill').forEach(pill => {
-    const label = pill.querySelector('.ca-label');
-    pill.querySelector('[data-ca]').textContent = cfg.ca || 'Launching soon on Elysium';
-    pill.disabled = !cfg.ca;
-    let t;
-    pill.onclick = async () => {
-      try { await navigator.clipboard.writeText(cfg.ca); label.textContent = 'Copied!'; }
-      catch { window.prompt('Copy the contract address', cfg.ca); }
-      clearTimeout(t); t = setTimeout(() => (label.textContent = 'CA'), 1600);
-    };
+    pill.querySelector('[data-ca]').textContent = cfg.ca || 'SOON · launching on Elysium';
+    pill.onclick = () => copyCA(pill.querySelector('.ca-icon'));
   });
 }
 wireLinks();

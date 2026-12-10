@@ -1,6 +1,6 @@
 # Owlysium
 
-Owly is a tiny, very smart owl living on Elysium. Real-time 3D mascot (Three.js, toon shading + ink outlines), built entirely from code, no model files.
+Owly is a tiny, very smart owl living on Elysium. A VRM-style chibi 3D avatar (Three.js, toon shading, thin ink outlines) with a head rig, anime eyes, expressions (blink, smile, talk) and idle motion (breathing, waving, head tilt, look-at). Built entirely from code, no model files.
 
 ## Pages
 
@@ -13,7 +13,7 @@ Owly is a tiny, very smart owl living on Elysium. Real-time 3D mascot (Three.js,
 - `owl3d.js`: the 3D owl, island, live stage and PNG renderer
 - `site.js`: shared header, footer, links, CA pill
 - `chat-core.js`: chat logic (Groq via `/api/chat`, offline fallback)
-- `config.js`: CA and links
+- `config.js`: CA and links. The header shows "CA: SOON" until `ca` is set; one click copies it.
 - `vendor/`: Three.js r170 (MIT)
 
 ## Configuration
