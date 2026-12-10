@@ -192,14 +192,261 @@ function mesh(g, m, p, s, r) {
   return o;
 }
 // a single long feather (for wings, tufts, tail)
-function featherBlade(len, wid, mat) {
+function featherBlade(len, wid, mat, bend = 0) {
   const sh = new THREE.Shape();
   sh.moveTo(0, 0);
   sh.bezierCurveTo(wid * 0.6, -len * 0.15, wid * 0.55, -len * 0.75, 0, -len);
   sh.bezierCurveTo(-wid * 0.55, -len * 0.75, -wid * 0.6, -len * 0.15, 0, 0);
   const geo = new THREE.ExtrudeGeometry(sh, { depth: wid * 0.08, bevelEnabled: true, bevelThickness: wid * 0.06, bevelSize: wid * 0.06, bevelSegments: 3, curveSegments: 16 });
   geo.translate(0, 0, -wid * 0.04);
+  if (bend) {
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + bend * (p.getY(i) / len) ** 2);
+    geo.computeVertexNormals();
+  }
   return mesh(geo, mat);
+}
+
+/* ------------------------------------------------------------------ */
+/* one fused body + head shape, skinned so the head turns seamlessly   */
+/* ------------------------------------------------------------------ */
+const SX = 1.04, SZ = 0.9;           // width / depth of the cross-section
+const EYE_Y = 1.65;                  // eye height in owl space
+const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
+const ell = (y, cy, ry, rr) => { const d = (y - cy) / ry; return d * d < 1 ? rr * Math.sqrt(1 - d * d) : 0; };
+// a plump pear body melting into a big round head (no neck seam)
+const rawR = y => smax(ell(y, 0.8, 0.79, 0.81), ell(y, 1.62, 0.8, 0.87), 0.3);
+let PROFILE;
+function profile() {
+  if (PROFILE) return PROFILE;
+  const y0 = 0.01, y1 = 2.42, M = 800, raw = [];
+  let L = 0;
+  for (let i = 0; i <= M; i++) {
+    const y = y0 + (y1 - y0) * i / M;
+    const r = i === 0 || i === M ? 0 : rawR(y);
+    if (i) L += Math.hypot(r - raw[i - 1].r, y - raw[i - 1].y);
+    raw.push({ r, y, s: L });
+  }
+  const N = 120, pts = [];
+  let j = 0;
+  for (let k = 0; k < N; k++) {
+    const s = (L * k) / (N - 1);
+    while (j < M - 1 && raw[j + 1].s < s) j++;
+    const a = raw[j], b = raw[j + 1], f = Math.min(1, Math.max(0, (s - a.s) / Math.max(1e-9, b.s - a.s)));
+    pts.push({ r: a.r + (b.r - a.r) * f, y: a.y + (b.y - a.y) * f, s });
+  }
+  pts[0].r = pts[N - 1].r = 0;
+  return (PROFILE = { pts, L });
+}
+function atS(s) {
+  const { pts } = profile();
+  let i = 1;
+  while (i < pts.length - 1 && pts[i].s < s) i++;
+  const a = pts[i - 1], b = pts[i], f = Math.min(1, Math.max(0, (s - a.s) / Math.max(1e-9, b.s - a.s)));
+  return { r: a.r + (b.r - a.r) * f, y: a.y + (b.y - a.y) * f };
+}
+function sAtY(y) {
+  const { pts } = profile();
+  let i = 1;
+  while (i < pts.length - 1 && pts[i].y < y) i++;
+  const a = pts[i - 1], b = pts[i], f = Math.min(1, Math.max(0, (y - a.y) / Math.max(1e-9, b.y - a.y)));
+  return a.s + (b.s - a.s) * f;
+}
+// plump belly in front, slightly flatter face (a real facial disc)
+function shapeXZ(x, y, z) {
+  const r = Math.hypot(x, z) || 1e-6, fz = Math.max(0, z / r);
+  z *= 1 + 0.08 * Math.exp(-(((y - 0.6) / 0.36) ** 2)) * fz * fz;
+  z *= 1 - 0.07 * Math.exp(-(((y - EYE_Y) / 0.3) ** 2)) * fz ** 4;
+  return [x * SX, z * SZ];
+}
+// z of the front surface at (x, y), owl space
+function surfaceZ(x, y) {
+  const r = atS(sAtY(y)).r, ux = x / SX;
+  return shapeXZ(ux, y, Math.sqrt(Math.max(0, r * r - ux * ux)))[1];
+}
+function bodyGeometry() {
+  const { pts } = profile();
+  const geo = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p.r, p.y)), 128, Math.PI, Math.PI * 2);
+  const p = geo.attributes.position, n = p.count;
+  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const y = p.getY(i);
+    const [x, z] = shapeXZ(p.getX(i), y, p.getZ(i));
+    p.setXYZ(i, x, y, z);
+    const w = smoothstep(1.08, 1.52, y); // the neck blends from body bone to head bone
+    si[i * 4 + 1] = 1;
+    sw[i * 4] = 1 - w; sw[i * 4 + 1] = w;
+  }
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  geo.computeVertexNormals();
+  // weld the normals on the back seam
+  const nr = geo.attributes.normal, cols = 129, rows = pts.length;
+  for (let j = 0; j < rows; j++) {
+    const a = j, b = 128 * rows + j;
+    const nx = nr.getX(a) + nr.getX(b), ny = nr.getY(a) + nr.getY(b), nz = nr.getZ(a) + nr.getZ(b), l = Math.hypot(nx, ny, nz) || 1;
+    nr.setXYZ(a, nx / l, ny / l, nz / l); nr.setXYZ(b, nx / l, ny / l, nz / l);
+  }
+  void cols;
+  return geo;
+}
+
+/* plumage painting: overlapping contour feathers, painted bottom-up so upper feathers overlap lower ones */
+function canvas2(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return [c, c.getContext('2d')];
+}
+function drawFeather(g, b, W, x, y, w, h, col, { chevron = null, bars = null, speck = null, bumpTone = 1 } = {}) {
+  for (const ox of x < w ? [0, W] : x > W - w ? [0, -W] : [0]) {
+    const X = x + ox;
+    const path = ctx => {
+      ctx.beginPath();
+      ctx.moveTo(X - w / 2, y);
+      ctx.bezierCurveTo(X - w / 2, y + h * 0.7, X - w * 0.2, y + h, X, y + h);
+      ctx.bezierCurveTo(X + w * 0.2, y + h, X + w / 2, y + h * 0.7, X + w / 2, y);
+      ctx.closePath();
+    };
+    const grd = g.createLinearGradient(0, y, 0, y + h);
+    grd.addColorStop(0, css(col.clone().multiplyScalar(0.82)));
+    grd.addColorStop(0.6, css(col));
+    grd.addColorStop(1, css(col.clone().offsetHSL(0, -0.02, 0.045)));
+    path(g); g.fillStyle = grd; g.fill();
+    g.save(); path(g); g.clip();
+    g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 1;
+    for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(X, y + h * 0.2 + Math.abs(i) * 1.5); g.lineTo(X + i * w * 0.12, y + h * 0.97); g.stroke(); }
+    if (chevron) {
+      g.strokeStyle = chevron; g.globalAlpha = 0.3; g.lineWidth = Math.max(1.5, w * 0.09); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(X - w * 0.2, y + h * 0.66); g.lineTo(X, y + h * 0.8); g.lineTo(X + w * 0.2, y + h * 0.66); g.stroke();
+      g.globalAlpha = 1;
+    }
+    if (bars) {
+      g.fillStyle = bars; g.globalAlpha = 0.28;
+      for (const k of [0.38, 0.58, 0.78]) g.fillRect(X - w / 2, y + h * k, w, h * 0.07);
+      g.globalAlpha = 1;
+    }
+    if (speck) { g.fillStyle = speck; g.globalAlpha = 0.75; g.beginPath(); g.ellipse(X, y + h * 0.8, w * 0.07, h * 0.05, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    g.restore();
+    g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X, y + h * 0.25); g.lineTo(X, y + h * 0.9); g.stroke();
+    path(g); g.strokeStyle = 'rgba(20,10,40,0.09)'; g.lineWidth = 1; g.stroke();
+    // bump: each feather rises toward its rounded tip
+    path(b);
+    const bg = b.createLinearGradient(0, y, 0, y + h);
+    const t = v => { const c = Math.round(Math.min(255, v * bumpTone)); return `rgb(${c},${c},${c})`; };
+    bg.addColorStop(0, t(90)); bg.addColorStop(0.85, t(185)); bg.addColorStop(1, t(150));
+    b.fillStyle = bg; b.fill();
+  }
+}
+
+function plumageTextures(hex, faceHex, bellyHex) {
+  const key = `p${hex}${faceHex}${bellyHex}`;
+  if (texCache.has(key)) return texCache.get(key);
+  const W = 2048, H = 1024;
+  const [c, g] = canvas2(W, H), [cb, b] = canvas2(W, H);
+  const base = new THREE.Color(hex), face = new THREE.Color(faceHex), belly = new THREE.Color(bellyHex);
+  const rimCol = base.clone().lerp(new THREE.Color('#2a1f4e'), 0.45);
+  const barCol = css(belly.clone().lerp(new THREE.Color('#7a5a3a'), 0.6));
+  const speck = css(base.clone().lerp(new THREE.Color('#ffffff'), 0.6));
+  g.fillStyle = css(base.clone().multiplyScalar(0.8)); g.fillRect(0, 0, W, H);
+  b.fillStyle = '#202020'; b.fillRect(0, 0, W, H);
+  const { L } = profile();
+  const rEye = atS(sAtY(EYE_Y)).r, aEye = Math.asin(0.29 / SX / rEye);
+
+  const region = (a, y, r) => {
+    const de = Math.min(...[-1, 1].map(s => Math.hypot((a - s * aEye) * r, (y - EYE_Y) * 1.05)));
+    const dc = Math.hypot(a * r * 1.5, (y - 1.47) * 1.15);
+    const fd = Math.min(de / 0.37, dc / 0.25);
+    const faceW = 1 - smoothstep(0.86, 1.0, fd);
+    const rimW = Math.exp(-(((fd - 1.07) / 0.1) ** 2)) * smoothstep(1.32, 1.52, y);
+    const bd = Math.hypot(a / 0.95, (y - 0.6) / 0.56);
+    const bellyW = (1 - smoothstep(0.76, 1.0, bd)) * (1 - faceW);
+    return { faceW, rimW, bellyW };
+  };
+
+  let s = 0, row = 0;
+  while (s < L) {
+    const { r, y } = atS(s);
+    const head = smoothstep(1.25, 1.55, y);
+    const fh = 0.13 - 0.04 * head;
+    const n = Math.max(8, Math.round((2 * Math.PI * Math.max(0.1, r) * SX) / (fh * 0.78)));
+    const yPx = (1 - s / L) * H;
+    for (let k = 0; k < n; k++) {
+      const u = (k + (row % 2) * 0.5 + (rand() - 0.5) * 0.22) / n;
+      const a = (u - 0.5) * Math.PI * 2;
+      const { faceW, rimW, bellyW } = region(a, y, r);
+      const col = base.clone().offsetHSL(0, 0, (rand() - 0.5) * 0.045)
+        .lerp(belly, bellyW).lerp(face, faceW).lerp(rimCol, rimW * 0.55);
+      const h = fh * (1 - 0.3 * faceW) * (1 - 0.12 * bellyW);
+      drawFeather(g, b, W, ((u % 1) + 1) % 1 * W, yPx - (h * H) / L * 0.15, (W / n) * 1.28, ((h * 1.55) / L) * H, col, {
+        chevron: bellyW > 0.55 && rand() < 0.85 ? barCol : null,
+        speck: head > 0.6 && faceW < 0.1 && rimW < 0.2 && rand() < 0.1 ? speck : null,
+        bumpTone: 1 + rimW * 0.35
+      });
+    }
+    s += fh * 0.48; row++;
+  }
+  // soft occlusion around the eye sockets seats the eyeballs in the face
+  const vE = 1 - sAtY(EYE_Y) / L;
+  for (const sgn of [-1, 1]) {
+    const cx = (0.5 + (sgn * aEye) / (Math.PI * 2)) * W, cy = vE * H;
+    g.save(); g.translate(cx, cy); g.scale((0.34 / (2 * Math.PI * rEye * SX)) * W, (0.34 / L) * H);
+    const rg = g.createRadialGradient(0, 0, 0.55, 0, 0, 1);
+    rg.addColorStop(0, 'rgba(40,20,40,0.35)'); rg.addColorStop(1, 'rgba(40,20,40,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore();
+  }
+  const out = { map: asTexture(c), bump: asTexture(cb, { color: false }) };
+  out.map.wrapT = out.bump.wrapT = THREE.ClampToEdgeWrapping;
+  texCache.set(key, out);
+  return out;
+}
+
+// wing plumage: small coverts on top, long barred flight feathers at the bottom
+function wingTextures(hex) {
+  const key = `w${hex}`;
+  if (texCache.has(key)) return texCache.get(key);
+  const W = 512, H = 512;
+  const [c, g] = canvas2(W, H), [cb, b] = canvas2(W, H);
+  const base = new THREE.Color(hex);
+  const flight = base.clone().multiplyScalar(0.82);
+  const bars = css(base.clone().lerp(new THREE.Color('#fff3e2'), 0.55));
+  g.fillStyle = css(base.clone().multiplyScalar(0.7)); g.fillRect(0, 0, W, H);
+  b.fillStyle = '#202020'; b.fillRect(0, 0, W, H);
+  let y = H, row = 0;
+  const rows = [];
+  for (let yy = 0; yy < H + 40; row++) { const k = yy / H; const h = H * (0.07 + 0.26 * k ** 1.7); rows.push([yy, h, k]); yy += h * 0.42; }
+  for (const [yy, h, k] of rows.reverse()) {
+    const n = Math.max(7, Math.round(26 - 16 * k));
+    for (let i = 0; i < n; i++) {
+      const x = ((i + ((rows.length - row--) % 2) * 0.5 + (rand() - 0.5) * 0.2) / n) * W;
+      const col = base.clone().lerp(flight, smoothstep(0.35, 0.7, k)).offsetHSL(0, 0, (rand() - 0.5) * 0.04);
+      drawFeather(g, b, W, x, yy, (W / n) * 1.3, h, col, { bars: k > 0.45 ? bars : null, speck: k < 0.35 && rand() < 0.4 ? bars : null });
+    }
+  }
+  void y;
+  const out = { map: asTexture(c), bump: asTexture(cb, { color: false }) };
+  texCache.set(key, out);
+  return out;
+}
+function wingGeometry(s) {
+  const geo = new THREE.SphereGeometry(0.5, 48, 32);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const t = Math.max(0, -y / 0.5);
+    const taper = 1 - 0.5 * t * t;
+    x *= taper; z *= taper * 0.78;
+    z -= 0.2 * t * t;                       // the tip sweeps back
+    x *= x * s < 0 ? 0.22 : 0.46;           // flat against the body, rounded outside
+    z += 0.06 * (1 - t);
+    p.setXYZ(i, x, y * 1.02, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+function physFeather(hex, { sheen = 0.9 } = {}) {
+  return { roughness: 0.84, sheen, sheenRoughness: 0.45, sheenColor: new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), 0.55) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -237,35 +484,47 @@ export function buildOwl(o = {}) {
   root.add(owl);
   const rig = { owl, eyes: [], wings: [], tufts: [] };
 
-  /* body */
+  /* body + head: one seamless, skinned plumage shell */
   const body = new THREE.Group();
   owl.add(body);
   rig.body = body;
-  body.add(mesh(sphere(0.8), featherMat(hex, { repeat: [3, 2] }), [0, 0.8, 0], [1, 0.97, 0.9]));
-  body.add(mesh(sphere(0.62), featherMat('#f3e6cf', { belly: true, cols: 9, rows: 8, sheen: 0.7, repeat: [3, 2] }), [0, 0.7, 0.36], [0.86, 0.9, 0.58]));
-  // neck ruff: blends head into body like real plumage
-  body.add(mesh(sphere(0.66), featherMat(hex, { repeat: [3, 2] }), [0, 1.3, -0.02], [1, 0.55, 0.9]));
+  const bellyHex = css(base.clone().lerp(new THREE.Color('#f6ead6'), 0.7));
+  const plum = plumageTextures(hex, faceHex, bellyHex);
+  const shell = new THREE.SkinnedMesh(bodyGeometry(), new THREE.MeshPhysicalMaterial({ map: plum.map, bumpMap: plum.bump, bumpScale: 1.3, ...physFeather(hex) }));
+  shell.castShadow = shell.receiveShadow = true;
+  shell.frustumCulled = false;
+  const spine = new THREE.Bone();
+  const head = new THREE.Bone();
+  head.position.set(0, 1.2, 0.02);
+  spine.add(head);
+  shell.add(spine);
+  body.add(shell);
+  shell.updateMatrixWorld(true);
+  shell.bind(new THREE.Skeleton([spine, head]));
+  rig.head = head;
+
   // tail feathers
   const tailMat = featherMat(darkHex, { cols: 4, rows: 3, repeat: [5, 5] });
   for (let i = -2; i <= 2; i++) {
-    const f = featherBlade(0.5, 0.2, tailMat);
-    f.position.set(i * 0.07, 0.42, -0.6);
+    const f = featherBlade(0.5, 0.2, tailMat, -0.06);
+    f.position.set(i * 0.07, 0.42, -0.62);
     f.rotation.set(-0.55, i * 0.08, i * 0.15);
     body.add(f);
   }
 
-  // wings: covert mass + fanned primaries
-  const wingMat = featherMat(darkHex, { cols: 7, rows: 6, repeat: [3, 2] });
-  const primMat = featherMat(css(new THREE.Color(darkHex).multiplyScalar(0.85)), { cols: 4, rows: 3, repeat: [5, 5] });
+  // wings: a rounded, feathered wing hugging each side + a few flight feathers at the tip
+  const wt = wingTextures(darkHex);
+  const wingMat = new THREE.MeshPhysicalMaterial({ map: wt.map, bumpMap: wt.bump, bumpScale: 1.2, ...physFeather(darkHex) });
+  const primMat = featherMat(css(new THREE.Color(darkHex).multiplyScalar(0.8)), { cols: 4, rows: 3, repeat: [5, 5] });
   for (const s of [-1, 1]) {
     const pivot = new THREE.Group();
-    pivot.position.set(s * 0.72, 1.05, 0.02);
+    pivot.position.set(s * 0.7, 1.08, 0.02);
     const wing = new THREE.Group();
-    wing.add(mesh(sphere(0.4), wingMat, [s * 0.02, -0.3, 0], [0.3, 0.95, 0.66]));
-    for (let i = 0; i < 4; i++) {
-      const f = featherBlade(0.42 - i * 0.03, 0.16, primMat);
-      f.position.set(s * 0.05, -0.42, 0.12 - i * 0.1);
-      f.rotation.set(0.15 + i * 0.12, s * Math.PI / 2, 0);
+    wing.add(mesh(wingGeometry(s), wingMat, [s * 0.04, -0.42, -0.02]));
+    for (let i = 0; i < 3; i++) {
+      const f = featherBlade(0.34 - i * 0.04, 0.13, primMat, 0.03);
+      f.position.set(s * 0.05, -0.68 + i * 0.03, -0.12 - i * 0.07);
+      f.rotation.set(0.45 + i * 0.2, s * Math.PI / 2, 0);
       wing.add(f);
     }
     pivot.add(wing);
@@ -274,36 +533,33 @@ export function buildOwl(o = {}) {
     rig.wings.push(pivot);
   }
 
-  // feet: toes + talons
+  // feet: fluffy feathered legs, chubby toes + talons
   const footMat = phys('#e9a447', { roughness: 0.45, clearcoat: 0.3 });
   const talonMat = phys('#2b2230', { roughness: 0.25, clearcoat: 0.8 });
-  for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) {
-    const toe = new THREE.Group();
-    toe.position.set(s * 0.25 + k * 0.08, 0.06, 0.5);
-    toe.rotation.y = k * 0.35;
-    toe.add(mesh(new THREE.CapsuleGeometry(0.045, 0.14, 6, 12), footMat, [0, 0, 0.07], null, [Math.PI / 2, 0, 0]));
-    toe.add(mesh(new THREE.ConeGeometry(0.03, 0.08, 10), talonMat, [0, -0.02, 0.18], null, [Math.PI / 2 + 0.6, 0, 0]));
-    owl.add(toe);
+  const fluffMat = featherMat(bellyHex, { cols: 6, rows: 5, sheen: 1, repeat: [2, 2] });
+  for (const s of [-1, 1]) {
+    owl.add(mesh(sphere(0.15, 32, 20), fluffMat, [s * 0.26, 0.12, 0.33], [1, 0.6, 0.9]));
+    for (let k = -1; k <= 1; k++) {
+      const toe = new THREE.Group();
+      toe.position.set(s * 0.26 + k * 0.085, 0.055, 0.46);
+      toe.rotation.y = k * 0.32;
+      toe.add(mesh(new THREE.CapsuleGeometry(0.052, 0.12, 6, 14), footMat, [0, 0, 0.06], null, [Math.PI / 2, 0, 0]));
+      toe.add(mesh(sphere(0.056, 16, 12), footMat, [0, 0.005, 0.05]));
+      toe.add(mesh(new THREE.ConeGeometry(0.032, 0.085, 10), talonMat, [0, -0.02, 0.165], null, [Math.PI / 2 + 0.7, 0, 0]));
+      owl.add(toe);
+    }
   }
 
-  /* head */
-  const head = new THREE.Group();
-  head.position.set(0, 1.2, 0.02);
-  owl.add(head);
-  rig.head = head;
-  const headMat = featherMat(hex, { cols: 13, rows: 10, repeat: [3, 2] });
-  head.add(mesh(sphere(0.82), headMat, [0, 0.42, 0], [1.08, 0.95, 0.95]));
-
-  // ear tufts: little bundles of real feathers
-  const tuftMat = featherMat(hex, { cols: 4, rows: 3, repeat: [6, 6] });
+  // ear tufts: soft bundles of curved feathers that lean back
+  const tuftMat = featherMat(css(base.clone().lerp(new THREE.Color(darkHex), 0.5)), { cols: 4, rows: 3, repeat: [6, 6] });
   for (const s of [-1, 1]) {
     const pivot = new THREE.Group();
-    pivot.position.set(s * 0.5, 1.0, 0.02);
-    pivot.rotation.z = -s * 0.5;
-    for (let i = -1; i <= 1; i++) {
-      const f = featherBlade(0.34 - Math.abs(i) * 0.06, 0.14, tuftMat);
-      f.rotation.set(0, 0, Math.PI + i * 0.22);
-      f.position.set(i * 0.04, -0.02, i * 0.02);
+    pivot.position.set(s * 0.46, 0.96, -0.04);
+    pivot.rotation.set(-0.3, 0, -s * 0.5);
+    for (let i = -2; i <= 2; i++) {
+      const f = featherBlade(0.5 - Math.abs(i) * 0.08, 0.14, tuftMat, -0.1);
+      f.rotation.set(0, 0, Math.PI + i * 0.2 - s * 0.05);
+      f.position.set(i * 0.035, -0.04, -Math.abs(i) * 0.02);
       pivot.add(f);
     }
     pivot.userData.side = s;
@@ -311,9 +567,28 @@ export function buildOwl(o = {}) {
     rig.tufts.push(pivot);
   }
 
-  // facial disc
-  const faceMat = featherMat(faceHex, { cols: 16, rows: 12, sheen: 1, repeat: [2, 2] });
-  for (const s of [-1, 1]) head.add(mesh(sphere(0.38), faceMat, [s * 0.29, 0.43, 0.55], [1, 1.04, 0.48]));
+  // expressive brows: soft feather tufts above each eye
+  rig.brows = [];
+  const browMat = phys(css(base.clone().lerp(new THREE.Color('#2a1f4e'), 0.72)), { roughness: 0.7, sheen: 1, sheenColor: new THREE.Color(hex) });
+  for (const s of [-1, 1]) {
+    const geo = new THREE.CapsuleGeometry(0.038, 0.24, 6, 14);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const along = p.getY(i), y = p.getX(i), z = p.getZ(i);  // lay the capsule along x
+      const f = 1 - 0.45 * ((along * s) / 0.15 + 1) / 2;       // thick inside, thin outside
+      p.setXYZ(i, along, y * f * 0.8 - along * along * 1.1, z * f);
+    }
+    geo.computeVertexNormals();
+    const bx = s * 0.29, by = 0.8;
+    const g = new THREE.Group();
+    g.position.set(bx, by, surfaceZ(bx, by + 1.2) - 0.02 + 0.015);
+    g.rotation.y = s * 0.32;
+    const m = mesh(geo, browMat);
+    m.castShadow = false;
+    g.add(m);
+    head.add(g);
+    rig.brows.push({ g, s, y0: by });
+  }
 
   // eyes: eyeball (rotates to look) + upper/lower lids
   const sclera = phys('#fbf8f2', { roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 });
@@ -432,14 +707,14 @@ export function buildOwl(o = {}) {
   }
   if (acc.has('scarf')) {
     const knit = phys('#c9443f', { roughness: 0.95, sheen: 1, sheenColor: new THREE.Color('#ff9a90') });
-    const band = new THREE.TorusGeometry(0.64, 0.13, 24, 64);
+    const band = new THREE.TorusGeometry(0.7, 0.13, 24, 64);
     const p = band.attributes.position;
     for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * (1 + Math.sin(i * 0.9) * 0.06)); // knit lumps
     band.computeVertexNormals();
-    body.add(mesh(band, knit, [0, 1.3, 0.02], [1, 1, 0.92], [Math.PI / 2 + 0.12, 0, 0]));
-    const tail = mesh(new THREE.BoxGeometry(0.24, 0.5, 0.08, 4, 8, 1), knit, [0.32, 1.02, 0.64], null, [0.38, 0, 0.2]);
+    body.add(mesh(band, knit, [0, 1.2, 0.02], [1.1, 0.98, 1], [Math.PI / 2 + 0.12, 0, 0]));
+    const tail = mesh(new THREE.BoxGeometry(0.24, 0.5, 0.08, 4, 8, 1), knit, [0.32, 0.92, 0.74], null, [0.3, 0, 0.2]);
     body.add(tail);
-    for (const y of [0.85, 0.9]) body.add(mesh(new THREE.BoxGeometry(0.25, 0.03, 0.09), phys('#f2e6d8', { roughness: 1 }), [0.32 + (1.02 - y) * 0.2, y + 0.08, 0.69], null, [0.38, 0, 0.2]));
+    for (const y of [0.75, 0.8]) body.add(mesh(new THREE.BoxGeometry(0.25, 0.03, 0.09), phys('#f2e6d8', { roughness: 1 }), [0.32 + (0.92 - y) * 0.2, y + 0.08, 0.79], null, [0.3, 0, 0.2]));
   }
   if (acc.has('astronaut')) {
     const glass = new THREE.MeshPhysicalMaterial({ color: '#e8f4ff', transparent: true, opacity: 0.16, roughness: 0.02, clearcoat: 1, depthWrite: false, envMapIntensity: 2 });
@@ -476,6 +751,10 @@ function pose(rig, p) {
     w.rotation.x = s === 1 ? -wave * 0.25 : 0;
   }
   for (const t of rig.tufts) t.rotation.z = -t.userData.side * (0.5 + tuft);
+  for (const b of rig.brows || []) {
+    b.g.position.y = b.y0 + happy * 0.035 - sleepy * 0.025 + Math.abs(gazeY) * 0.0;
+    b.g.rotation.z = -b.s * (0.14 - happy * 0.1 + sleepy * 0.12);
+  }
   rig.jaw.rotation.x = talk * 0.45;
 }
 

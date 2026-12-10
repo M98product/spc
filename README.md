@@ -1,6 +1,6 @@
 # Owlysium
 
-Owly is a tiny, very smart owl living on Elysium. A stylised-realistic 3D owl (Three.js, physically based materials): procedural feather textures with relief and sheen, real eyeballs (fibrous iris, glossy cornea, soft catchlights, eyelids with lashes that follow the gaze), soft shadows, perched on a branch in front of a live golden-hour sky. Expressions and idle motion: blinking, smiling, talking beak, waving, head tilt, feather ruffle. Built entirely from code, no model files.
+Owly is a tiny, very smart owl living on Elysium. A stylised-realistic 3D owl (Three.js, physically based materials): one seamless skinned body (the head turns without a seam), hand-painted plumage with a heart-shaped facial disc, cream belly with chevrons, rounded barred wings, soft ear tufts, expressive brows, fluffy feet, real eyeballs (fibrous iris, glossy cornea, soft catchlights, eyelids with lashes that follow the gaze), soft shadows, perched on a branch in front of a live golden-hour sky. Expressions and idle motion: blinking, smiling, talking beak, waving, head tilt, feather ruffle. Built entirely from code, no model files.
 
 ## Pages
 
