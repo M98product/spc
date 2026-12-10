@@ -1,6 +1,6 @@
 # Owlysium
 
-Owly is a tiny, very smart owl living on Elysium. A VRM-style chibi 3D avatar (Three.js, toon shading, thin ink outlines) with a head rig, anime eyes, expressions (blink, smile, talk) and idle motion (breathing, waving, head tilt, look-at). Built entirely from code, no model files.
+Owly is a tiny, very smart owl living on Elysium. A stylised-realistic 3D owl (Three.js, physically based materials): procedural feather textures with relief and sheen, real eyeballs (fibrous iris, glossy cornea, soft catchlights, eyelids with lashes that follow the gaze), soft shadows, perched on a branch in front of a live golden-hour sky. Expressions and idle motion: blinking, smiling, talking beak, waving, head tilt, feather ruffle. Built entirely from code, no model files.
 
 ## Pages
 
@@ -18,9 +18,9 @@ Owly is a tiny, very smart owl living on Elysium. A VRM-style chibi 3D avatar (T
 
 ## Extras
 
-- **Chill music**: a lo-fi loop generated live with Web Audio (`music.js`, no audio files). Speaker button next to the CA in the header; the choice is remembered. Browsers only allow sound after a first click/tap, so it starts then.
+- **Chill music**: a lo-fi loop played live with Web Audio (`music.js`): FM electric piano, room reverb, cassette wobble, brushed drums. Set `musicUrl` in `config.js` to use a real track you own instead. Buttons make a soft click (muted with the music). Speaker button next to the CA in the header; the choice is remembered. Browsers only allow sound after a first click/tap, so it starts then.
 - **Loading screen** with a percentage, page-to-page transitions (View Transitions in Chrome/Edge, fade elsewhere) and sections that appear on scroll.
-- **Usage gauge (0-100%)** in the chat: each visitor gets `dailyMessages` AI replies per day (default 20). Offline answers are free and don't count.
+- **Usage gauge (0-100%)** in the chat: each visitor gets `dailyMessages` AI replies per day (default 20). Every answer counts; messages typed while Owly answers are queued, never lost.
 
 ## Saving Groq tokens
 

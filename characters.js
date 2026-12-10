@@ -13,7 +13,7 @@ let state = { ...start, acc: [...start.acc] };
 
 const stageBox = document.getElementById('studioStage');
 const stage = createStage(document.getElementById('studio3d'), {
-  owl: state, island: false, drag: true,
+  owl: state, perch: 'ground', drag: true,
   anchor: () => ({ x: 0.5, y: 0.53 }),
   scale: (w, h) => Math.min(1.5, Math.min(w, h) / 360),
   onPoke: hoot
@@ -94,9 +94,9 @@ for (const p of PRESETS) {
     <h3>${p.name}</h3>
     <p>${p.tag}</p>
     <div class="owl-card-actions">
-      <button class="btn btn-buy" type="button" data-a="pfp">PFP ↓</button>
-      <button class="btn btn-ghost-dark" type="button" data-a="sticker">Sticker ↓</button>
-      <button class="btn btn-ghost-dark" type="button" data-a="edit" aria-label="Customize ${p.name}">Edit ✎</button>
+      <button class="btn btn-lime" type="button" data-a="pfp">PFP ↓</button>
+      <button class="btn btn-ghost" type="button" data-a="sticker">Sticker ↓</button>
+      <button class="btn btn-ghost" type="button" data-a="edit" aria-label="Customize ${p.name}">Edit ✎</button>
     </div>`;
   card.querySelector('[data-a="pfp"]').onclick = () => downloadOwl(p, { name: 'owly-' + p.id });
   card.querySelector('[data-a="sticker"]').onclick = () => downloadOwl(p, { name: 'owly-' + p.id, sticker: true });

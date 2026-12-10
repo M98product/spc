@@ -42,7 +42,7 @@ export function localReply(q) {
   return 'Hmm… *adjusts glasses* … that one needs more reading. Ask me again after midnight.';
 }
 
-// Returns { reply, limited }. Offline answers (no API key / network) are free and don't count.
+// Returns { reply, limited }. Every answer counts toward the daily gauge.
 export async function askOwly(history) {
   const last = history[history.length - 1]?.content || '';
   if (usage().blocked) return { reply: '', limited: true };
@@ -56,9 +56,10 @@ export async function askOwly(history) {
     if (res.status === 429) { maxOut(); return { reply: '', limited: true }; }
     if (res.ok) {
       const { reply } = await res.json();
-      if (reply) { spend(); return { reply }; } // only real AI answers count
+      if (reply) { spend(); return { reply }; }
     }
   } catch { /* offline */ }
   await new Promise(r => setTimeout(r, 450 + Math.random() * 450));
+  spend(); // every answer counts, so the gauge always reflects real use
   return { reply: localReply(last) };
 }

@@ -7,7 +7,7 @@ const page = document.body.dataset.page || 'home';
 const COPY_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10.5" height="10.5" rx="2.5"/><path d="M12.8 6.8V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v6.3a2 2 0 0 0 2 2h2.3"/></svg>';
 const CHECK_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>';
 const NAV = [
-  ['home', 'index.html', 'home'],
+  ['home', 'index.html', 'about'],
   ['chat', 'chat.html', 'chat'],
   ['characters', 'characters.html', 'characters']
 ];
@@ -69,7 +69,7 @@ function toast(msg) {
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 async function copyCA(iconEl) {
-  if (!cfg.ca) { toast('CA drops soon. Only trust our official X. 🦉'); return; }
+  if (!cfg.ca) { toast('The CA drops soon. Only trust our official X.'); return; }
   try { await navigator.clipboard.writeText(cfg.ca); }
   catch { window.prompt('Copy the contract address', cfg.ca); return; }
   toast('CA copied!');
@@ -91,34 +91,6 @@ export function wireLinks() {
   });
 }
 wireLinks();
-
-/* little starfield used behind dark scenes */
-export function starfield(canvas, density = 3800) {
-  const ctx = canvas.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let stars = [];
-  function size() {
-    const r = canvas.getBoundingClientRect(), d = devicePixelRatio || 1;
-    canvas.width = r.width * d; canvas.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-    stars = Array.from({ length: Math.round((r.width * r.height) / density) }, () => ({
-      x: Math.random() * r.width, y: Math.random() * r.height,
-      s: Math.random() * 1.6 + 0.4, p: Math.random() * 7, v: Math.random() * 0.02 + 0.005
-    }));
-  }
-  function draw() {
-    const r = canvas.getBoundingClientRect();
-    ctx.clearRect(0, 0, r.width, r.height);
-    for (const s of stars) {
-      s.p += s.v;
-      ctx.globalAlpha = 0.45 + Math.sin(s.p) * 0.4;
-      ctx.fillStyle = '#fff6dc';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, 7); ctx.fill();
-    }
-    if (!reduce) requestAnimationFrame(draw);
-  }
-  size(); draw();
-  new ResizeObserver(() => { size(); if (reduce) draw(); }).observe(canvas);
-}
 
 /* the "hoo hoo" sound */
 let audio;
@@ -146,7 +118,7 @@ export const FACTS = [
   'Night owls ship more. That is just science. Probably.',
   'My glasses are not for seeing. They are for looking smart.',
   'Owls fly almost silently. I hoot loudly to make up for it.',
-  'Drag me around on the characters page. I like spinning.'
+  'You can turn me around on the characters page. Gently.'
 ];
 
 
@@ -164,6 +136,15 @@ document.querySelectorAll('[data-sound]').forEach(b => b.addEventListener('click
 music.onChange(syncSound);
 syncSound(false);
 music.armAutoplay();
+
+// button click sounds
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('button, a.btn, nav a, .prompts a, .fan-card, .chips button, .preset-row button, .swatches button');
+  if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+  if (el.matches('[data-ca-copy], .ca-pill')) return music.uiTick('copy');
+  if (el.matches('.swatches button, .chips button')) return music.uiTick('soft');
+  music.uiTick();
+}, { passive: true });
 
 /* ---------- loader ---------- */
 const loader = document.querySelector('.loader');

@@ -1,14 +1,16 @@
 import { createStage, PRESETS } from './owl3d.js';
-import { starfield, hoot, task } from './site.js';
+import { hoot, task } from './site.js';
+import { mountSky } from './sky.js';
 import { askOwly, usage, resetsIn } from './chat-core.js';
 
 const stageDone = task('stage');
-document.querySelectorAll('canvas.stars').forEach(c => starfield(c, 2600));
+document.querySelectorAll('canvas.sky').forEach(c => mountSky(c, { night: +(c.dataset.night || 0) }));
 const byId = Object.fromEntries(PRESETS.map(p => [p.id, p]));
 
 const stage = createStage(document.getElementById('chat3d'), {
   owl: byId.classic,
-  anchor: () => ({ x: 0.5, y: 0.52 }),
+  perch: 'branch',
+  anchor: () => ({ x: 0.42, y: 0.6 }),
   scale: (w, h) => Math.min(1.1, Math.max(0.55, Math.min(w / 600, h / 520))),
   onPoke: hoot
 });
@@ -34,6 +36,7 @@ const sendBtn = form.querySelector('button[type="submit"]');
 const status = document.querySelector('[data-status]');
 const limitNote = document.querySelector('[data-limit]');
 let busy = false;
+const queue = []; // messages typed while Owly is still answering
 
 /* usage gauge 0-100% */
 function renderUsage() {
@@ -49,7 +52,7 @@ function renderUsage() {
   limitNote.hidden = !u.blocked;
   limitNote.querySelector('[data-resets]').textContent = resetsIn();
   input.disabled = u.blocked;
-  sendBtn.disabled = u.blocked || busy;
+  sendBtn.disabled = u.blocked;
   input.placeholder = u.blocked ? 'Owly is resting until midnight…' : 'Message Owly…';
   suggest.querySelectorAll('button').forEach(b => (b.disabled = u.blocked));
 }
@@ -77,12 +80,15 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(messages.slice(
 
 async function send(text) {
   text = text.trim();
-  if (!text || busy || usage().blocked) return;
+  if (!text || usage().blocked) return;
+  if (busy) { queue.push(text); bubble(text, 'me').parentElement.classList.add('queued'); return; }
+  return run(text, false);
+}
+async function run(text, shown) {
   busy = true;
-  sendBtn.disabled = true;
   suggest.hidden = true;
   messages.push({ role: 'user', content: text });
-  bubble(text, 'me');
+  if (!shown) bubble(text, 'me');
   const pending = bubble('', 'owl');
   pending.classList.add('typing');
   pending.innerHTML = '<span></span><span></span><span></span>';
@@ -98,23 +104,27 @@ async function send(text) {
     pending.parentElement.remove();
     status.textContent = 'Owly is resting';
     busy = false;
+    queue.length = 0;
     renderUsage();
     save();
     return;
   }
 
+  renderUsage(); // gauge moves as soon as the answer arrives
   pending.textContent = '';
   stage.talk(Math.min(3, 0.6 + reply.length / 60));
   status.textContent = 'Owly is talking';
-  let i = 0;
+  // time-based typewriter (~70 chars/s): never lags, even on slow devices
+  const t0 = performance.now();
   await new Promise(done => {
-    const step = () => {
-      i = Math.min(reply.length, i + 3);
+    const step = now => {
+      const i = Math.min(reply.length, Math.ceil(((now - t0) / 1000) * 70));
       pending.textContent = reply.slice(0, i);
       log.scrollTop = log.scrollHeight;
-      if (i < reply.length) setTimeout(step, 16); else done();
+      if (i < reply.length && !document.hidden) requestAnimationFrame(step);
+      else { pending.textContent = reply; done(); }
     };
-    step();
+    requestAnimationFrame(step);
   });
   stage.smile(1);
   messages.push({ role: 'assistant', content: reply });
@@ -122,6 +132,10 @@ async function send(text) {
   status.textContent = 'Owly is listening';
   busy = false;
   renderUsage();
+  if (queue.length && !usage().blocked) {
+    log.querySelector('.row.queued')?.classList.remove('queued');
+    return run(queue.shift(), true);
+  }
   if (!usage().blocked) input.focus();
 }
 

@@ -3,13 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1b1640">
+  <meta name="theme-color" content="#1c1f45">
   <title>Owlysium | Meet Owly</title>
-  <meta name="description" content="Owly is a tiny, very smart 3D owl living on Elysium. Chat with him, collect the flock, join the community.">
+  <meta name="description" content="Owly is a small, very smart owl living on Elysium. Chat with him, pick your character, join the flock.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.add("ready")},8000)</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
@@ -17,110 +14,96 @@
   <link rel="modulepreload" href="owl3d.js">
 </head>
 <body data-page="home">
-  <div class="loader" role="status" aria-live="polite" aria-label="Loading Owlysium">
+  <div class="loader" role="status" aria-live="polite" aria-label="Loading">
     <div class="loader-inner">
-      <img class="loader-owl" src="favicon.svg" alt="" width="84" height="84">
-      <div class="loader-name">Owlysium</div>
+      <span class="loader-pct" data-pct>0%</span>
       <div class="loader-bar"><i></i></div>
-      <div class="loader-pct"><span data-pct>0%</span> · waking Owly up</div>
+      <span class="loader-label">Owlysium</span>
     </div>
   </div>
   <header data-site-header></header>
 
   <main>
     <section class="hero" aria-labelledby="title">
-      <canvas class="stars" aria-hidden="true"></canvas>
-      <div class="moon" aria-hidden="true"></div>
+      <canvas class="sky" aria-hidden="true"></canvas>
       <h1 class="hero-name" id="title" aria-label="OWLYSIUM">
-        <svg viewBox="0 0 1680 230" aria-hidden="true"><text x="6" y="210" textLength="1668" lengthAdjust="spacingAndGlyphs">OWLYSIUM</text></svg>
+        <svg viewBox="0 0 1680 250" aria-hidden="true"><text x="4" y="232" textLength="1672" lengthAdjust="spacingAndGlyphs">OWLYSIUM</text></svg>
       </h1>
-      <div class="hero-3d" id="hero3d" aria-label="Owly, a 3D owl. Click him." role="img"></div>
+      <div class="hero-3d" id="hero3d" role="img" aria-label="Owly, a small 3D owl sitting on a branch. Click him."></div>
       <div class="bubble" role="status" aria-live="polite" hidden></div>
       <div class="intro">
-        <p>The smartest little owl on Elysium.</p>
+        <p>The smartest little owl on Elysium</p>
         <div class="hero-controls">
           <div class="actions">
-            <a class="btn btn-buy btn-lg" href="chat.html">Chat with Owly <span aria-hidden="true">→</span></a>
-            <a class="btn btn-cream btn-lg" data-x target="_blank" rel="noopener noreferrer">Follow on X</a>
+            <a class="btn btn-lime" href="chat.html">Talk to Owly <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-cream" data-x target="_blank" rel="noopener noreferrer">Follow on X</a>
           </div>
           <button class="ca-pill" type="button" aria-label="Copy contract address">
-            <strong class="ca-label">CA</strong>
+            <strong>CA</strong>
             <span class="ca-value" data-ca></span>
             <span class="ca-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10.5" height="10.5" rx="2"/><path d="M12.8 6.8V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v6.3a2 2 0 0 0 2 2h2.3"/></svg></span>
           </button>
         </div>
       </div>
-      <p class="hero-hint" aria-hidden="true">psst, click him</p>
     </section>
 
     <div class="wrap">
-      <section class="features" aria-label="About Owly">
-        <article class="card card-idea" data-reveal="0">
-          <div class="card-art"><img data-render="professor" alt="Professor Owly in glasses and a graduation cap"></div>
-          <h2>A simple idea</h2>
-          <p>A tiny owl with big brains, born on Elysium.</p>
+      <section class="features" id="about" aria-label="About Owly">
+        <article class="feature" data-reveal="0">
+          <div class="feature-art"><img data-render="professor" alt="Professor Owly in glasses and a graduation cap"></div>
+          <div><h2>A simple idea</h2><p>A small owl with a big brain, born on Elysium.</p></div>
         </article>
-        <article class="card card-community" data-reveal="120">
-          <div class="card-art trio">
-            <img data-render="dj" alt="DJ Owly"><img data-render="king" alt="King Owly"><img data-render="astro" alt="Astro Owly">
-          </div>
-          <h2>A real community</h2>
-          <p>A flock of night owls building after dark.</p>
+        <article class="feature" data-reveal="100">
+          <div class="feature-art trio"><img data-render="dj" alt="DJ Owly"><img data-render="king" alt="King Owly"><img data-render="cozy" alt="Cozy Owly"></div>
+          <div><h2>A real community</h2><p>A flock of night owls building after dark.</p></div>
         </article>
-        <article class="card card-culture" data-reveal="240">
-          <div class="card-art"><img data-render="cozy" alt="Cozy Owly in a red scarf"></div>
-          <h2>For the culture</h2>
-          <p>Memes, art, videos and good hoots.</p>
+        <article class="feature" data-reveal="200">
+          <div class="feature-art"><img data-render="night" alt="Night Owly"></div>
+          <div><h2>For the culture</h2><p>Memes, art, videos<br>and good hoots.</p></div>
         </article>
       </section>
 
-      <section data-reveal="0" class="teaser teaser-chat" aria-labelledby="ask-title">
-        <canvas class="stars" aria-hidden="true"></canvas>
-        <div class="teaser-art"><img data-render="classic" data-zoom="0.95" data-wave="1" data-happy="1" alt="Owly waving hello"></div>
-        <div class="teaser-copy">
-          <span class="eyebrow">AI owl · online</span>
+      <section class="split split-chat" data-reveal="0" aria-labelledby="ask-title">
+        <div class="split-art"><img data-render="classic" data-zoom="1.05" data-wave="1" data-happy="1" data-bg="#20234d" alt="Owly waving hello"></div>
+        <div class="split-copy">
           <h2 id="ask-title">Ask Owly anything</h2>
           <p>He reads every book on Elysium at night. Ask about the chain, the flock, or just say gm.</p>
-          <div class="chips">
+          <div class="prompts">
             <a href="chat.html?q=What%20makes%20Elysium%20special%3F">What makes Elysium special?</a>
             <a href="chat.html?q=Tell%20me%20an%20owl%20joke">Tell me an owl joke</a>
             <a href="chat.html?q=Who%20are%20you%2C%20Owly%3F">Who are you, Owly?</a>
           </div>
-          <a class="btn btn-buy btn-lg" href="chat.html">Open the full chat <span aria-hidden="true">→</span></a>
+          <a class="btn btn-lime" href="chat.html">Open the chat <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
-      <section data-reveal="0" class="teaser teaser-flock" aria-labelledby="flock-title">
-        <div class="teaser-copy">
-          <span class="eyebrow eyebrow-dark">8 characters · free</span>
-          <h2 id="flock-title">Which Owly are you?</h2>
-          <p>Spin them in 3D, dress them up, and download your PFP or a transparent sticker in one click.</p>
-          <a class="btn btn-ink btn-lg" href="characters.html">Get the characters <span aria-hidden="true">→</span></a>
+      <section class="pfp-picker" data-reveal="0" aria-labelledby="pfp-title">
+        <div class="fan">
+          <a href="characters.html#wizard" class="fan-card fan-left"><img data-render="wizard" alt="Wizard Owly"></a>
+          <a href="characters.html#classic" class="fan-card fan-center"><img data-render="classic" alt="Owly"></a>
+          <a href="characters.html#astro" class="fan-card fan-right"><img data-render="astro" alt="Astro Owly"></a>
         </div>
-        <div class="flock-row">
-          <a href="characters.html#wizard"><img data-render="wizard" alt="Wizard Owly"></a>
-          <a href="characters.html#dj"><img data-render="dj" alt="DJ Owly"></a>
-          <a href="characters.html#night"><img data-render="night" alt="Night Owly"></a>
-          <a href="characters.html#king"><img data-render="king" alt="King Owly"></a>
+        <div class="pfp-intro">
+          <h2 id="pfp-title">Which Owly are you?</h2>
+          <p>Turn them in 3D, change the outfit, then download a PFP for X or a transparent sticker.</p>
+          <a class="btn btn-dark" href="characters.html">Browse characters <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
-      <section data-reveal="0" class="join" aria-labelledby="join-title">
-        <svg class="join-scene" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1f6e"/><stop offset=".55" stop-color="#9b5fc0"/><stop offset="1" stop-color="#ffb38a"/></linearGradient></defs>
-          <rect width="1200" height="460" fill="url(#dusk)"/>
-          <circle cx="600" cy="360" r="110" fill="#ffd9a0"/>
-          <path d="M0 370 Q300 330 600 365 T1200 360 V460 H0Z" fill="#3b2a86"/>
-          <path d="M0 405 Q320 380 640 407 T1200 403 V460 H0Z" fill="#241a5c"/>
+      <section class="join" data-reveal="0" aria-labelledby="join-title">
+        <canvas class="sky" data-night="0.55" aria-hidden="true"></canvas>
+        <svg class="join-ground" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 120 C 120 90 220 110 330 95 S 560 70 700 92 S 980 80 1200 100 V200 H0Z" fill="#2a2347"/>
+          <path d="M0 150 C 200 128 420 150 640 138 S 1000 126 1200 140 V200 H0Z" fill="#1a1630"/>
         </svg>
         <div class="join-flock">
-          <img data-render="classic" data-roty="0.35" data-happy="1" data-bg="none" alt="Owly smiling">
-          <img data-render="dj" data-roty="0" data-wave="1" data-happy="1" data-bg="none" alt="DJ Owly waving">
-          <img data-render="cozy" data-roty="-0.35" data-happy="1" data-bg="none" alt="Cozy Owly smiling">
+          <img data-render="classic" data-roty="0.3" data-happy="1" data-bg="none" alt="Owly">
+          <img data-render="dj" data-wave="1" data-happy="1" data-bg="none" alt="DJ Owly waving">
+          <img data-render="cozy" data-roty="-0.3" data-bg="none" alt="Cozy Owly">
         </div>
         <div class="join-copy">
-          <h2 id="join-title">Join the<br>Owly Flock</h2>
-          <a class="btn btn-cream btn-lg" data-chat target="_blank" rel="noopener noreferrer">Join the Chat</a>
+          <h2 id="join-title">Join the<br>Owly flock</h2>
+          <a class="btn btn-cream" data-chat target="_blank" rel="noopener noreferrer">Join the chat</a>
         </div>
       </section>
     </div>
