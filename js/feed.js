@@ -1,14 +1,16 @@
-/* Icarus — flux de prix en direct (API publique Hyperliquid : WebSocket + repli REST). */
+/* Icarus — flux de marché en direct (API publique Hyperliquid : WebSocket + repli REST).
+   Prix, carnet d'ordres et transactions. Si le WebSocket se tait, on bascule sur REST et on se reconnecte. */
 (function () {
   var C = window.ICARUS_CONFIG;
   var wanted = {}; C.MARKETS.forEach(function (m) { wanted[m.coin] = m; });
   var px = {};            // coin -> {mark, prev, funding, oi, vol, oracle, maxLev, ts}
-  var listeners = [], bookListeners = [];
-  var ws = null, wsUp = false, retry = 0;
-  var bookCoin = null, book = null, bookTimer = null;
+  var listeners = [], bookListeners = [], tradeListeners = [];
+  var ws = null, wsUp = false, retry = 0, lastMsg = 0;
+  var bookCoin = null, book = null, trades = [], lastSub = 0;
 
   function emit(list) { list.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
   function slot(c) { return px[c] || (px[c] = { maxLev: wanted[c].lev }); }
+  function bookFresh(ms) { return !!(book && book.coin === bookCoin && Date.now() - book.ts < (ms || 4000)); }
 
   function post(body) {
     return fetch(C.HL_REST, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -25,54 +27,90 @@
         o.funding = +c.funding; o.oi = +c.openInterest; o.prev = +c.prevDayPx;
         o.vol = +c.dayNtlVlm; o.oracle = +c.oraclePx;
         var p = +(c.midPx || c.markPx);
-        if (p > 0 && (!wsUp || !o.mark)) { o.mark = p; o.ts = now; }
+        if (p > 0 && (!wsUp || !o.mark || now - o.ts > 5000)) { o.mark = p; o.ts = now; }
       });
       emit(listeners);
     }).catch(function (e) { console.warn('[Icarus] REST indisponible :', e.message); });
   }
 
   function applyBook(d) {
-    if (!d || d.coin !== bookCoin || !d.levels) return;
+    if (!d || d.coin !== bookCoin || !d.levels || !d.levels[0] || !d.levels[1]) return;
     var f = function (l) { return { px: +l.px, sz: +l.sz }; };
-    book = { coin: d.coin, bids: d.levels[0].map(f), asks: d.levels[1].map(f), ts: Date.now() };
-    emit(bookListeners);
+    var bids = d.levels[0].map(f), asks = d.levels[1].map(f);
+    if (!bids.length || !asks.length) return;
+    book = { coin: d.coin, bids: bids, asks: asks, ts: Date.now() };
+    // le prix du marché affiché suit le milieu du carnet : un seul prix partout à l'écran
+    var o = slot(d.coin); o.mark = (bids[0].px + asks[0].px) / 2; o.ts = book.ts;
+    emit(bookListeners); emit(listeners);
+  }
+  function applyTrades(list) {
+    if (!Array.isArray(list)) return;
+    var add = [];
+    list.forEach(function (t) { if (t && t.coin === bookCoin && +t.px > 0) add.push({ px: +t.px, sz: +t.sz, buy: t.side === 'B', t: +t.time || Date.now() }); });
+    if (!add.length) return;
+    add.sort(function (a, b) { return b.t - a.t; });
+    trades = add.concat(trades).slice(0, 60);
+    emit(tradeListeners);
   }
   function pollBook() {
-    if (!bookCoin || wsUp) return;
+    if (!bookCoin || (wsUp && bookFresh(6000))) return;
     var c = bookCoin;
     post({ type: 'l2Book', coin: c }).then(function (d) { if (c === bookCoin) applyBook(d); }).catch(function () {});
+    if (wsUp && Date.now() - lastSub > 10000) subBook();   // le WebSocket est ouvert mais le carnet ne vient plus : on se réabonne
   }
 
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+  function subBook() {
+    if (!bookCoin) return; lastSub = Date.now();
+    send({ method: 'subscribe', subscription: { type: 'l2Book', coin: bookCoin } });
+    send({ method: 'subscribe', subscription: { type: 'trades', coin: bookCoin } });
+  }
   function connect() {
     try { ws = new WebSocket(C.HL_WS); } catch (e) { return schedule(); }
-    ws.onopen = function () {
-      wsUp = true; retry = 0;
+    var me = ws;
+    me.onopen = function () {
+      if (ws !== me) return;
+      wsUp = true; retry = 0; lastMsg = Date.now();
       send({ method: 'subscribe', subscription: { type: 'allMids' } });
-      if (bookCoin) send({ method: 'subscribe', subscription: { type: 'l2Book', coin: bookCoin } });
+      subBook();
     };
-    ws.onmessage = function (ev) {
+    me.onmessage = function (ev) {
+      if (ws !== me) return;
+      lastMsg = Date.now();
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.channel === 'allMids' && m.data && m.data.mids) {
         var now = Date.now(), mids = m.data.mids;
-        for (var c in wanted) { var p = +mids[c]; if (p > 0) { var o = slot(c); o.mark = p; o.ts = now; } }
+        for (var c in wanted) {
+          if (c === bookCoin && bookFresh(3000)) continue;   // ce marché est déjà alimenté par son carnet
+          var p = +mids[c]; if (p > 0) { var o = slot(c); o.mark = p; o.ts = now; }
+        }
         emit(listeners);
       } else if (m.channel === 'l2Book') applyBook(m.data);
+      else if (m.channel === 'trades') applyTrades(m.data);
     };
-    ws.onclose = function () { wsUp = false; ws = null; schedule(); };
-    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    me.onclose = function () { if (ws !== me) return; wsUp = false; ws = null; schedule(); };
+    me.onerror = function () { try { me.close(); } catch (e) {} };
   }
   function schedule() { retry++; setTimeout(connect, Math.min(15000, 800 * retry)); }
+  function watchdog() {
+    if (wsUp) send({ method: 'ping' });
+    // connexion ouverte mais muette depuis 12 s : on la ferme, onclose relance
+    if (wsUp && Date.now() - lastMsg > 12000 && ws) { try { ws.close(); } catch (e) {} }
+  }
 
+  var started = false;
   window.Feed = {
     start: function () {
+      if (started) return; started = true;
       pollCtx(); connect();
       setInterval(pollCtx, 4000);
-      setInterval(function () { if (wsUp) send({ method: 'ping' }); }, 30000);
-      bookTimer = setInterval(pollBook, 2500);
+      setInterval(watchdog, 5000);
+      setInterval(pollBook, 2000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { pollCtx(); pollBook(); if (!wsUp && !ws) connect(); } });
     },
     on: function (f) { listeners.push(f); },
     onBook: function (f) { bookListeners.push(f); },
+    onTrades: function (f) { tradeListeners.push(f); },
     get: function (c) { return px[c] || null; },
     mark: function (c) { var o = px[c]; return o && o.mark ? o.mark : 0; },
     fresh: function (c) { var o = px[c]; return !!(o && o.mark && Date.now() - o.ts < C.STALE_MS); },
@@ -83,12 +121,16 @@
     },
     setBook: function (c) {
       if (c === bookCoin) return;
-      if (bookCoin) send({ method: 'unsubscribe', subscription: { type: 'l2Book', coin: bookCoin } });
-      bookCoin = c; book = null; emit(bookListeners);
-      send({ method: 'subscribe', subscription: { type: 'l2Book', coin: c } });
-      pollBook();
+      if (bookCoin) {
+        send({ method: 'unsubscribe', subscription: { type: 'l2Book', coin: bookCoin } });
+        send({ method: 'unsubscribe', subscription: { type: 'trades', coin: bookCoin } });
+      }
+      bookCoin = c; book = null; trades = [];
+      emit(bookListeners); emit(tradeListeners);
+      subBook(); pollBook();
     },
-    book: function () { return book; },
+    book: function () { return book && book.coin === bookCoin ? book : null; },
+    trades: function () { return trades; },
     _inject: function (c, p) { var o = slot(c); o.mark = p; o.ts = Date.now(); emit(listeners); } // tests
   };
 })();

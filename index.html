@@ -22,24 +22,23 @@
 </header>
 
 <main>
-<section class="hero">
-  <div class="sunset" aria-hidden="true">
-    <svg viewBox="0 0 400 400">
-      <defs><radialGradient id="sg" cx="42%" cy="40%"><stop offset="0" stop-color="#F8D272"/><stop offset=".7" stop-color="#E5A320"/><stop offset="1" stop-color="#D08E12"/></radialGradient></defs>
-      <g fill="none" stroke="#17202E" stroke-opacity=".16"><circle cx="200" cy="200" r="198"/><circle cx="200" cy="200" r="176"/><circle cx="200" cy="200" r="154"/><circle cx="200" cy="200" r="132"/></g>
-      <g id="rays" stroke="#17202E" stroke-opacity=".28" stroke-width=".8"></g>
-      <circle cx="200" cy="200" r="104" fill="url(#sg)"/>
-    </svg>
+<section class="hero" id="hero">
+  <div class="sun3d" aria-hidden="true">
+    <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <svg viewBox="0 0 400 400"><g id="rays" stroke="#17202E" stroke-opacity=".3" stroke-width=".9"></g></svg>
+    <div class="disc"></div><div class="glint"></div>
   </div>
-  <svg class="feather f1" viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg>
-  <svg class="feather f2" viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg>
-  <svg class="feather f3" viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg>
+  <div class="feather" style="--x:46vw;--y:8vh;--w:clamp(60px,7vw,108px);--r:-28deg;--f:70;--t:150;--k:1;--d:.9s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
+  <div class="feather far" style="--x:86vw;--y:52vh;--w:clamp(44px,5vw,78px);--r:34deg;--f:120;--t:-220;--k:1.6;--d:1.2s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
+  <div class="feather far" style="--x:72vw;--y:70vh;--w:clamp(36px,4vw,60px);--r:-64deg;--f:46;--t:120;--k:.6;--d:1.5s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
+  <div class="feather far" style="--x:62vw;--y:30vh;--w:clamp(26px,2.6vw,40px);--r:58deg;--f:170;--t:300;--k:2.2;--d:1.7s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
+  <div class="feather far" style="--x:93vw;--y:80vh;--w:clamp(22px,2.2vw,34px);--r:-12deg;--f:210;--t:-340;--k:2.8;--d:1.9s"><svg viewBox="0 0 60 150" aria-hidden="true"><use href="#fth"/></svg></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fth" viewBox="0 0 60 150">
     <path d="M30 4C10 30 4 70 14 112c4 10 10 16 16 20 6-4 12-10 16-20C56 70 50 30 30 4Z" fill="#F3F6F5" stroke="#17202E" stroke-width="1.1"/>
     <path d="M30 6v142M30 34 17 46M30 52 13 68M30 72 13 90M30 92 17 108M30 34l13 12M30 52l17 16M30 72l17 18M30 92l13 16" fill="none" stroke="#17202E" stroke-width=".8" stroke-opacity=".55"/>
   </symbol></svg>
-  <div class="wrap">
-    <h1>Volez aussi haut que votre conviction.</h1>
+  <div class="wrap in">
+    <h1><span><b>Volez aussi haut</b></span><span><b>que votre conviction.</b></span></h1>
     <p class="lead">Icarus est un terminal de perpétuels : vous prenez un long ou un short avec levier, vous payez 1 % à l’ouverture, puis plus rien. Pas de frais à la sortie, pas d’abonnement.</p>
     <div class="cta">
       <a class="pill sun" href="trade.html">Ouvrir le terminal</a>
@@ -53,11 +52,25 @@
   <p>Prix des perpétuels lus en direct sur l’API publique de Hyperliquid.</p>
 </section>
 
+<section class="show" id="show">
+  <div class="wrap">
+    <h2 class="sec-h" data-rv style="font:300 clamp(40px,5vw,76px)/1 var(--display);letter-spacing:-.015em;max-width:13em"><span class="cap">L</span>e marché, tel qu’il bouge maintenant.</h2>
+    <div class="plate" id="plate">
+      <div class="top"><h3>BTC</h3><span class="num" id="pvPx">—</span><small id="pvChg"></small><span class="feed down" id="pvFeed"><i></i><span>Connexion…</span></span></div>
+      <div class="body">
+        <div class="cv"><p id="pvCap">Deux dernières heures, bougies d’une minute</p><canvas id="pvC" width="1200" height="680"></canvas></div>
+        <div class="mini"><ol class="a" id="pvA"></ol><div class="m" id="pvM">—</div><ol class="b" id="pvB"></ol></div>
+      </div>
+      <div class="foot"><a class="l" href="trade.html#BTC">Prendre un long</a><a class="s" href="trade.html#BTC">Prendre un short</a></div>
+    </div>
+  </div>
+</section>
+
 <section class="sec" id="frais">
   <div class="wrap">
-    <h2><span class="cap">U</span>n pour cent, une seule fois.</h2>
-    <p class="intro">Les frais sont calculés sur la taille totale de la position, c’est-à-dire la mise multipliée par le levier. Plus le levier est haut, plus ils pèsent sur votre mise : réglez les curseurs pour le voir avant de trader.</p>
-    <div class="feecalc">
+    <h2 data-rv><span class="cap">U</span>n pour cent, une seule fois.</h2>
+    <p class="intro" data-rv style="--i:1">Les frais sont calculés sur la taille totale de la position, c’est-à-dire la mise multipliée par le levier. Plus le levier est haut, plus ils pèsent sur votre mise : réglez les curseurs pour le voir avant de trader.</p>
+    <div data-rv style="--i:2"><div class="feecalc tilt">
       <div>
         <div class="fld"><div class="lab"><span>Mise</span><b id="cM">500 USDC</b></div><input type="range" id="cMr" min="10" max="5000" step="10" value="500" aria-label="Mise"></div>
         <div class="fld"><div class="lab"><span>Levier</span><b id="cL">5x</b></div><input type="range" id="cLr" min="1" max="40" step="1" value="5" aria-label="Levier"></div>
@@ -74,27 +87,28 @@
         </dl>
         <p class="say" id="cSay"></p>
       </div>
-    </div>
+    </div></div>
   </div>
 </section>
 
 <section class="sec" id="marche" style="padding-top:0">
   <div class="wrap">
-    <h2><span class="cap">T</span>rois gestes, de la connexion à la position.</h2>
+    <h2 data-rv><span class="cap">T</span>rois gestes, de la connexion à la position.</h2>
     <ol class="steps">
-      <li><h3>Connectez votre wallet</h3><p>MetaMask, Rabby ou tout wallet de navigateur. Une signature gratuite prouve que l’adresse est la vôtre ; elle devient votre compte.</p></li>
-      <li><h3>Choisissez un marché et un sens</h3><p>BTC, ETH, SOL et sept autres. Long si vous pensez que le prix monte, short s’il doit baisser, avec le levier de votre choix.</p></li>
-      <li><h3>Ouvrez, puis laissez courir</h3><p>Graphique TradingView, carnet d’ordres en direct, take-profit et stop-loss. Vous clôturez quand vous voulez, sans frais de sortie.</p></li>
+      <li data-rv style="--i:0"><h3>Connectez votre wallet</h3><p>MetaMask, Rabby ou tout wallet de navigateur. Une signature gratuite prouve que l’adresse est la vôtre ; elle devient votre compte.</p></li>
+      <li data-rv style="--i:1"><h3>Choisissez un marché et un sens</h3><p>BTC, ETH, SOL et sept autres. Long si vous pensez que le prix monte, short s’il doit baisser, avec le levier de votre choix.</p></li>
+      <li data-rv style="--i:2"><h3>Ouvrez, puis laissez courir</h3><p>Graphique TradingView, carnet d’ordres en direct, take-profit et stop-loss. Vous clôturez quand vous voulez, sans frais de sortie.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="truth">
+<section class="truth" id="truth">
+  <div class="dawn" aria-hidden="true"></div>
   <div class="wrap">
-    <h2>Ce qui est réel aujourd’hui, et ce qui ne l’est pas encore.</h2>
+    <h2 data-rv>Ce qui est réel aujourd’hui, et ce qui ne l’est pas encore.</h2>
     <div class="cols">
-      <div><h3>Réel</h3><p>Les prix, le carnet d’ordres, le financement et l’intérêt ouvert viennent du marché en direct. Le moteur applique les mêmes règles qu’une vraie bourse : marge isolée, liquidation, ordres limites, frais.</p></div>
-      <div><h3>Pas encore</h3><p>Les fonds. Chaque compte reçoit 10 000 USDC de test et aucun ordre ne part on-chain. Pour passer en argent réel, il faut un contrat de règlement audité : l’interface est prête à s’y brancher.</p></div>
+      <div data-rv style="--i:1"><h3>Réel</h3><p>Les prix, le carnet d’ordres, le financement et l’intérêt ouvert viennent du marché en direct. Le moteur applique les mêmes règles qu’une vraie bourse : marge isolée, liquidation, ordres limites, frais.</p></div>
+      <div data-rv style="--i:2"><h3>Pas encore</h3><p>Les fonds. Chaque compte reçoit 10 000 USDC de test et aucun ordre ne part on-chain. Pour passer en argent réel, il faut un contrat de règlement audité : l’interface est prête à s’y brancher.</p></div>
     </div>
     <a class="pill sun" href="trade.html">Essayer avec 10 000 USDC de test</a>
   </div>
@@ -105,48 +119,6 @@
 
 <script src="js/config.js"></script>
 <script src="js/feed.js"></script>
-<script>
-(function () {
-  var C = window.ICARUS_CONFIG, $ = function (id) { return document.getElementById(id); };
-  var nf = function (x, a, b) { return x.toLocaleString('fr-FR', { minimumFractionDigits: a, maximumFractionDigits: b === undefined ? a : b }); };
-  var dec = function (x) { return x >= 1000 ? 1 : x >= 100 ? 2 : x >= 1 ? 4 : 6; };
-
-  // rayons du soleil
-  var g = '', i;
-  for (i = 0; i < 72; i++) { var a = i * Math.PI / 36, r1 = 112, r2 = i % 2 ? 126 : 150; g += '<line x1="' + (200 + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (200 + r1 * Math.sin(a)).toFixed(1) + '" x2="' + (200 + r2 * Math.cos(a)).toFixed(1) + '" y2="' + (200 + r2 * Math.sin(a)).toFixed(1) + '"/>'; }
-  $('rays').innerHTML = g;
-
-  // bandeau de prix
-  $('tape').innerHTML = C.MARKETS.map(function (m) { return '<li><a href="trade.html#' + m.coin + '"><b>' + m.coin + '</b><small data-c="' + m.coin + '"></small><span data-p="' + m.coin + '">—</span></a></li>'; }).join('');
-  function tape() {
-    C.MARKETS.forEach(function (m) {
-      var d = Feed.get(m.coin); if (!d || !d.mark) return;
-      document.querySelector('[data-p=' + m.coin + ']').textContent = nf(d.mark, dec(d.mark));
-      if (d.prev) { var c = (d.mark / d.prev - 1) * 100, el = document.querySelector('[data-c=' + m.coin + ']'); el.textContent = (c >= 0 ? '+' : '−') + nf(Math.abs(c), 2) + ' %'; el.className = c >= 0 ? 'up' : 'down'; }
-    });
-    var s = Feed.status(), f = $('feed'); f.className = 'feed ' + s;
-    f.lastElementChild.textContent = s === 'live' ? 'Prix en direct' : s === 'rest' ? 'Prix différés de quelques secondes' : 'Flux de prix interrompu';
-  }
-  var t = 0; Feed.on(function () { var n = Date.now(); if (n - t > 400) { t = n; tape(); } });
-  setInterval(tape, 2000); Feed.start();
-
-  // calculateur de frais
-  var rate = C.FEE_OPEN_BPS / 1e4, out = C.FEE_CLOSE_BPS / 1e4;
-  function calc() {
-    var m = +$('cMr').value, l = +$('cLr').value, p = +$('cPr').value / 100;
-    var n = m * l, fee = n * rate, gross = n * p, net = Math.max(-m, gross - n * (1 + p) * out) - fee;
-    $('cM').textContent = nf(m, 0) + ' USDC'; $('cL').textContent = l + 'x';
-    $('cP').textContent = (p >= 0 ? '+' : '−') + nf(Math.abs(p * 100), 1) + ' %';
-    $('cFee').textContent = nf(fee, 2);
-    $('cN').textContent = nf(n, 0) + ' USDC';
-    $('cR').textContent = nf(fee / m * 100, 0, 1) + ' % de la mise';
-    $('cNet').textContent = (net >= 0 ? '+' : '−') + nf(Math.abs(net), 2) + ' USDC';
-    $('cSay').textContent = p * l <= -1 + 1 / (2 * 40) ? 'À ce levier, un tel mouvement contre vous liquide la position : la mise est perdue, en plus des frais.' :
-      net >= 0 ? 'Une fois le premier pour cent franchi, tout le reste du mouvement est pour vous.' :
-      'Tant que le marché n’a pas bougé de 1 % dans votre sens, la position est sous l’eau du montant des frais.';
-  }
-  ['cMr', 'cLr', 'cPr'].forEach(function (id) { $(id).oninput = calc; }); calc();
-})();
-</script>
+<script src="js/home.js"></script>
 </body>
 </html>

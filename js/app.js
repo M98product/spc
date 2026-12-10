@@ -10,7 +10,7 @@
   function nf(x, a, b) { return x.toLocaleString('fr-FR', { minimumFractionDigits: a, maximumFractionDigits: b === undefined ? a : b }); }
   function fpx(x) { return x > 0 ? nf(x, dec(x)) : '—'; }
   function usd(x) { return nf(x, 2); }
-  function sgn(x, s) { return (x > 0 ? '+' : x < 0 ? '−' : '') + (s || usd)(Math.abs(x)); }
+  function sgn(x, s) { var t = (s || usd)(Math.abs(x)); return (!/[1-9]/.test(t) ? '' : x > 0 ? '+' : '−') + t; }
   function big(x) { return isFinite(x) && x > 0 ? x.toLocaleString('fr-FR', { notation: 'compact', maximumFractionDigits: 2 }) + ' $' : '—'; }
   function qty(x) { return nf(x, 0, x >= 1000 ? 0 : x >= 10 ? 2 : x >= 1 ? 3 : 5); }
   function num(v) { var n = parseFloat(String(v).replace(/[\s  ]/g, '').replace(',', '.')); return isFinite(n) ? n : 0; }
@@ -91,6 +91,7 @@
     if (d.mark && lastPx && d.mark !== lastPx) pxDir = d.mark > lastPx ? 'up' : 'down';
     el.className = 'px ' + (ok ? pxDir : 'dim');
     if (d.mark) lastPx = d.mark;
+    if (d.mark && ok) document.title = fpx(d.mark) + ' ' + coin + ' — Icarus';
     var chg = d.prev && d.mark ? (d.mark / d.prev - 1) * 100 : null;
     $('sChg').textContent = chg === null ? '—' : sgn(chg, function (x) { return nf(x, 2); }) + ' %';
     $('sChg').className = chg === null ? '' : chg >= 0 ? 'up' : 'down';
@@ -101,28 +102,88 @@
     $('sVol').textContent = big(d.vol);
     $('sLev').textContent = Feed.maxLev(coin) + 'x';
   }
-  var BOOK_N = 11;
-  function renderBook() {
-    var b = Feed.book();
-    if (!b || b.coin !== coin || !b.asks.length || !b.bids.length) {
-      $('asks').innerHTML = ''; $('bids').innerHTML = '<li class="none">Carnet en attente du flux…</li>';
-      $('bookMid').textContent = '—'; $('bookSpread').textContent = ''; return;
+  /* Carnet : les lignes sont créées une fois puis mises à jour sur place, au rythme de l'écran. */
+  var ROW_H = 21, rowsA = [], rowsB = [], bookDirty = false, bookTab = 'book', midWas = 0;
+  function makeRows(ol, rows, n) {
+    while (rows.length < n) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span></span><span></span><span></span>';
+      ol.appendChild(li); rows.push(li);
     }
-    var a = b.asks.slice(0, BOOK_N), d = b.bids.slice(0, BOOK_N);
-    var cum = function (l) { var s = 0; return l.map(function (x) { s += x.sz; return s; }); };
-    var ca = cum(a), cb = cum(d), mx = Math.max(ca[ca.length - 1], cb[cb.length - 1]) || 1;
-    var row = function (x, i, c) { return '<li data-px="' + x.px + '" style="--d:' + (c[i] / mx * 100).toFixed(1) + '"><span>' + fpx(x.px) + '</span><span>' + qty(x.sz) + '</span></li>'; };
-    $('asks').innerHTML = a.map(function (x, i) { return row(x, i, ca); }).reverse().join('');
-    $('bids').innerHTML = d.map(function (x, i) { return row(x, i, cb); }).join('');
-    var mid = (a[0].px + d[0].px) / 2, sp = a[0].px - d[0].px;
-    $('bookMid').textContent = fpx(mid);
-    $('bookSpread').textContent = 'Écart ' + nf(sp / mid * 100, 3) + ' %';
+    while (rows.length > n) rows.pop().remove();
   }
+  function sizeBook() {
+    var n = Math.max(4, Math.min(20, Math.floor($('asks').clientHeight / ROW_H)));
+    makeRows($('asks'), rowsA, n); makeRows($('bids'), rowsB, n);
+    drawBook();
+  }
+  function fillRows(rows, levels, mx) {
+    var cum = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var li = rows[i], x = levels[i], s = li.children;
+      if (!x) { if (li.dataset.px) { li.dataset.px = ''; s[0].textContent = s[1].textContent = s[2].textContent = ''; li.style.setProperty('--d', 0); } continue; }
+      cum += x.sz;
+      var p = fpx(x.px), q = qty(x.sz), c = qty(cum);
+      if (s[0].textContent !== p) s[0].textContent = p;
+      if (s[1].textContent !== q) s[1].textContent = q;
+      if (s[2].textContent !== c) s[2].textContent = c;
+      li.dataset.px = x.px;
+      li.style.setProperty('--d', mx ? (cum / mx * 100).toFixed(1) : 0);
+    }
+  }
+  function drawBook() {
+    bookDirty = false;
+    var b = Feed.book(), n = rowsA.length;
+    $('bkBook').classList.toggle('wait', !b);
+    if (!b) {
+      fillRows(rowsA, [], 0); fillRows(rowsB, [], 0);
+      $('bookMid').textContent = '—'; $('bookSpread').textContent = 'En attente du flux…'; $('bookAge').textContent = '';
+      $('imbL').textContent = 'Acheteurs —'; $('imbR').textContent = 'Vendeurs —'; $('imbBar').style.width = '50%';
+      return;
+    }
+    var a = b.asks.slice(0, n), d = b.bids.slice(0, n);
+    var sum = function (l) { return l.reduce(function (t, x) { return t + x.sz; }, 0); };
+    var sa = sum(a), sb = sum(d), mx = Math.max(sa, sb) || 1;
+    fillRows(rowsA, a, mx); fillRows(rowsB, d, mx);
+    var mid = (a[0].px + d[0].px) / 2, sp = a[0].px - d[0].px, el = $('bookMid');
+    el.textContent = fpx(mid);
+    if (midWas && mid !== midWas) el.className = mid > midWas ? 'up' : 'down';
+    midWas = mid;
+    $('bookSpread').textContent = 'Écart ' + nf(sp, dec(mid)) + ' (' + nf(sp / mid * 100, 3) + ' %)';
+    var share = sb / (sa + sb || 1) * 100;
+    $('imbBar').style.width = share.toFixed(1) + '%';
+    $('imbL').textContent = 'Acheteurs ' + nf(share, 0) + ' %'; $('imbR').textContent = 'Vendeurs ' + nf(100 - share, 0) + ' %';
+  }
+  function drawTrades() {
+    var t = Feed.trades(), n = Math.max(6, Math.floor($('trades').clientHeight / ROW_H));
+    $('trades').innerHTML = t.length ? t.slice(0, n).map(function (x) {
+      return '<li class="' + (x.buy ? 'b' : 's') + '"><span>' + fpx(x.px) + '</span><span>' + qty(x.sz) + '</span><span>' + new Date(x.t).toLocaleTimeString('fr-FR') + '</span></li>';
+    }).join('') : '<li class="none">En attente des transactions…</li>';
+  }
+  function renderBook() { if (!bookDirty) { bookDirty = true; requestAnimationFrame(drawBook); } }
+  var tradesDirty = false;
+  function renderTrades() { if (bookTab === 'trades' && !tradesDirty) { tradesDirty = true; requestAnimationFrame(function () { tradesDirty = false; drawTrades(); }); } }
+  document.querySelector('.book .bt').onclick = function (e) {
+    var b = e.target.closest('button[data-bt]'); if (!b) return;
+    bookTab = b.dataset.bt;
+    document.querySelectorAll('.book .bt button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+    $('bkBook').hidden = bookTab !== 'book'; $('bkTrades').hidden = bookTab !== 'trades';
+    if (bookTab === 'book') sizeBook(); else drawTrades();
+  };
   document.querySelector('.book').addEventListener('mousedown', function (e) {
-    var li = e.target.closest('li[data-px]'); if (!li) return;
+    var li = e.target.closest('#bkBook li'); if (!li || !li.dataset.px) return;
     setType('limit'); $('limitPx').value = li.dataset.px; renderTicket();
   });
-  Feed.onBook(renderBook);
+  if (window.ResizeObserver) new ResizeObserver(function () { if (bookTab === 'book') sizeBook(); }).observe(document.querySelector('.book'));
+  else window.addEventListener('resize', sizeBook);
+  Feed.onBook(function () { midWas = Feed.book() ? midWas : 0; renderBook(); });
+  Feed.onTrades(renderTrades);
+  setInterval(function () {   // témoin de fraîcheur du carnet
+    var b = Feed.book(); if (!b) return;
+    var age = Date.now() - b.ts;
+    $('bookAge').textContent = age < 3000 ? 'en direct' : 'il y a ' + Math.round(age / 1000) + ' s';
+    $('bookAge').className = age < 3000 ? 'live' : 'late';
+  }, 1000);
 
   /* ——— ticket d'ordre ——— */
   function syncLev() {
@@ -298,7 +359,8 @@
     var draw = function (el, done) {
       var l = Wallet.list();
       el.querySelector('.wl').innerHTML = l.map(function (x) {
-        var ic = /^data:image\//.test(x.info.icon || '') ? '<img src="' + esc(x.info.icon) + '" alt="">' : '<i>w</i>';
+        var src = String(x.info.icon || '').trim();
+        var ic = /^(data:image\/|https:\/\/)/i.test(src) ? '<img src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<i>w</i>\'">' : '<i>w</i>';
         return '<button data-w="' + esc(x.info.uuid) + '">' + ic + '<span>' + esc(x.info.name) + '<small>Détecté dans ce navigateur</small></span></button>';
       }).join('') + '<button data-w="demo"><i>I</i><span>Compte démo<small>Sans wallet : une adresse de test est créée dans ce navigateur</small></span></button>';
       el.querySelector('.fine').innerHTML = l.length ? 'La connexion demande une signature gratuite pour prouver que l’adresse est la vôtre. Aucune transaction, aucun gaz.' :
@@ -403,7 +465,7 @@
   setInterval(function () { renderFeed(); pump(); }, 1000);
 
   $('pickName').textContent = coin;
-  syncLev(); renderWallet(); renderFeed(); renderLive(); renderTicket(); renderBook();
+  syncLev(); renderWallet(); renderFeed(); renderLive(); renderTicket(); sizeBook();
   Feed.start(); Feed.setBook(coin); loadChart();
   Wallet.restore();
   Feed.on(function once() { if (once.done) return; once.done = true; syncLev(); });

@@ -46,10 +46,22 @@
   </section>
 
   <section class="book" aria-label="Carnet d’ordres">
-    <div class="ph">Carnet <span>Prix et taille</span></div>
-    <ol class="asks" id="asks"></ol>
-    <div class="mid"><b id="bookMid">—</b><span class="dim" id="bookSpread"></span></div>
-    <ol class="bids" id="bids"></ol>
+    <div class="ph bt" role="tablist">
+      <button role="tab" data-bt="book" aria-selected="true">Carnet</button>
+      <button role="tab" data-bt="trades" aria-selected="false">Transactions</button>
+      <span id="bookAge"></span>
+    </div>
+    <div class="bk" id="bkBook">
+      <div class="bh"><span>Prix</span><span>Taille</span><span>Cumul</span></div>
+      <ol class="asks" id="asks"></ol>
+      <div class="mid"><b id="bookMid">—</b><span class="dim" id="bookSpread"></span></div>
+      <ol class="bids" id="bids"></ol>
+      <div class="imb"><i id="imbBar"></i><span id="imbL">Acheteurs —</span><span id="imbR">Vendeurs —</span></div>
+    </div>
+    <div class="bk" id="bkTrades" hidden>
+      <div class="bh"><span>Prix</span><span>Taille</span><span>Heure</span></div>
+      <ol class="tr" id="trades"></ol>
+    </div>
   </section>
 
   <section class="ticket" aria-label="Passer un ordre">

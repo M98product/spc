@@ -13,7 +13,8 @@ Pour le mettre en ligne : `npx vercel` dans ce dossier, ou glisser le dossier su
 
 ## Ce qui est branché
 
-- **Prix, carnet, financement, intérêt ouvert** : API publique Hyperliquid (WebSocket, repli REST) — `js/feed.js`
+- **Prix, carnet, transactions, financement, intérêt ouvert** : API publique Hyperliquid (WebSocket, repli REST et reconnexion automatique) — `js/feed.js`
+- **Accueil** : profondeur 3D et animations au défilement, aperçu du marché en direct — `js/home.js`
 - **Graphique** : widget Advanced Chart de TradingView, symbole par marché — `js/app.js`
 - **Wallet** : EIP-6963 + `window.ethereum` (MetaMask, Rabby, Coinbase…), signature gratuite, compte démo — `js/wallet.js`
 - **Moteur** : marge isolée, ordres au marché et limites, TP/SL, liquidation, financement horaire, clôture partielle,
