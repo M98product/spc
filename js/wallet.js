@@ -1,4 +1,4 @@
-/* Icarus — connexion wallet (EIP-6963 + window.ethereum) et compte démo. */
+/* Owlysium — connexion wallet (EIP-6963 + window.ethereum) et compte démo. */
 (function () {
   var CHAINS = { '0x1': 'Ethereum', '0xa4b1': 'Arbitrum', '0x2105': 'Base', '0xa': 'Optimism', '0x89': 'Polygon', '0x38': 'BNB Chain', '0x3e7': 'HyperEVM', '0xa86a': 'Avalanche' };
   var found = [];           // {info:{name,icon,rdns,uuid}, provider}
@@ -48,7 +48,7 @@
       if (!a || !a.length) throw new Error('Aucun compte autorisé');
       var addr = a[0];
       if (ls('icarus:signed:' + addr.toLowerCase())) return attach(w, addr);
-      var msg = 'Icarus — connexion au terminal\n\nAdresse : ' + addr + '\nDate : ' + new Date().toISOString() +
+      var msg = 'Owlysium — connexion au terminal\n\nAdresse : ' + addr + '\nDate : ' + new Date().toISOString() +
         '\n\nCette signature prouve que le wallet vous appartient. Elle ne coûte aucun gaz et n’autorise aucune transaction.';
       return w.provider.request({ method: 'personal_sign', params: [hex(msg), addr] }).then(function (sig) {
         ls('icarus:signed:' + addr.toLowerCase(), sig.slice(0, 20)); return attach(w, addr);

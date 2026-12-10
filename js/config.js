@@ -1,6 +1,6 @@
-/* Icarus — configuration. Tout ce qui est réglable est ici. */
+/* Owlysium — configuration. Tout ce qui est réglable est ici. */
 window.ICARUS_CONFIG = {
-  NAME: 'Icarus',
+  NAME: 'Owlysium',
   FEE_OPEN_BPS: 100,      // 1 % du notionnel, prélevé une seule fois à l'ouverture
   FEE_CLOSE_BPS: 0,       // clôture gratuite (mettre 100 pour 1 % aussi à la sortie)
   START_BALANCE: 10000,   // USDC de test crédités à la première connexion

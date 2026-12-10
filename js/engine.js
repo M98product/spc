@@ -1,4 +1,4 @@
-/* Icarus — moteur de trading : marge isolée, frais, liquidation, TP/SL, ordres limites, financement.
+/* Owlysium — moteur de trading : marge isolée, frais, liquidation, TP/SL, ordres limites, financement.
    Les prix viennent de Feed (marché réel). Les fonds sont des USDC de test, stockés par adresse dans ce navigateur. */
 (function () {
   var C = window.ICARUS_CONFIG;

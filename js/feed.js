@@ -1,4 +1,4 @@
-/* Icarus — flux de marché en direct (API publique Hyperliquid : WebSocket + repli REST).
+/* Owlysium — flux de marché en direct (API publique Hyperliquid : WebSocket + repli REST).
    Prix, carnet d'ordres et transactions. Si le WebSocket se tait, on bascule sur REST et on se reconnecte. */
 (function () {
   var C = window.ICARUS_CONFIG;
@@ -30,7 +30,7 @@
         if (p > 0 && (!wsUp || !o.mark || now - o.ts > 5000)) { o.mark = p; o.ts = now; }
       });
       emit(listeners);
-    }).catch(function (e) { console.warn('[Icarus] REST indisponible :', e.message); });
+    }).catch(function (e) { console.warn('[Owlysium] REST indisponible :', e.message); });
   }
 
   function applyBook(d) {

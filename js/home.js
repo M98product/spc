@@ -1,4 +1,4 @@
-/* Icarus — page d'accueil : profondeur, défilement, aperçu du marché en direct, calculateur de frais. */
+/* Owlysium — page d'accueil : profondeur, défilement, aperçu du marché en direct, calculateur de frais. */
 (function () {
   var C = window.ICARUS_CONFIG, $ = function (id) { return document.getElementById(id); };
   var nf = function (x, a, b) { return x.toLocaleString('fr-FR', { minimumFractionDigits: a, maximumFractionDigits: b === undefined ? a : b }); };

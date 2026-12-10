@@ -1,4 +1,4 @@
-/* Icarus — un ciel pâle, une encre de nuit, un seul soleil. Le doré est réservé au soleil et à l'action principale ;
+/* Owlysium — un ciel pâle, une encre de nuit, un seul soleil. Le doré est réservé au soleil et à l'action principale ;
    vert-de-gris pour le long, rouge de cire pour le short. Cormorant pour les titres, Inter Tight pour l'interface, Plex Mono pour les chiffres. */
 @font-face{font-family:"Inter Tight";font-weight:100 900;font-display:swap;src:url(../fonts/intertight.woff2) format("woff2")}
 @font-face{font-family:"Cormorant Garamond";font-weight:300;font-display:swap;src:url(../fonts/cormorant-300.woff2) format("woff2")}
@@ -31,7 +31,7 @@ input,select{font:inherit;color:inherit}
 /* barre du haut, commune aux deux pages */
 .bar{display:flex;align-items:center;gap:22px;height:58px;padding:0 22px;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:30;background:rgba(217,225,228,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:9px;font:300 28px/1 var(--display);text-decoration:none;letter-spacing:-.01em}
-.brand i{width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 38% 36%,var(--sun-2),var(--sun) 70%);box-shadow:0 0 0 4px rgba(229,163,32,.2)}
+.brand img{display:block;width:30px;height:30px}
 .bar nav{display:flex;gap:22px;font-weight:500}
 .bar nav a{text-decoration:none;opacity:.65;padding:6px 0}.bar nav a:hover,.bar nav a.on{opacity:1}
 .bar .sp{flex:1}

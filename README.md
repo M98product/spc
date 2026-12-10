@@ -1,4 +1,4 @@
-# Icarus
+# Owlysium
 
 Terminal de perpétuels : long ou short avec levier, 1 % de frais à l'ouverture, connexion wallet, graphique TradingView.
 

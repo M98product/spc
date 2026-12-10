@@ -1,4 +1,4 @@
-/* Icarus — interface du terminal. */
+/* Owlysium — interface du terminal. */
 (function () {
   var C = window.ICARUS_CONFIG;
   var $ = function (id) { return document.getElementById(id); };
@@ -61,7 +61,7 @@
     coin = c; ls('icarus:coin', c);
     try { history.replaceState(null, '', '#' + c); } catch (e) {}
     $('pickName').textContent = c;
-    document.title = 'Icarus — ' + c + ' perp';
+    document.title = 'Owlysium — ' + c + ' perp';
     $('limitPx').value = ''; $('tp').value = ''; $('sl').value = ''; lastPx = 0; pxDir = '';
     Feed.setBook(c); loadChart(); syncLev(); closeMenu(); renderLive(); renderTicket();
   }
@@ -91,7 +91,7 @@
     if (d.mark && lastPx && d.mark !== lastPx) pxDir = d.mark > lastPx ? 'up' : 'down';
     el.className = 'px ' + (ok ? pxDir : 'dim');
     if (d.mark) lastPx = d.mark;
-    if (d.mark && ok) document.title = fpx(d.mark) + ' ' + coin + ' — Icarus';
+    if (d.mark && ok) document.title = fpx(d.mark) + ' ' + coin + ' — Owlysium';
     var chg = d.prev && d.mark ? (d.mark / d.prev - 1) * 100 : null;
     $('sChg').textContent = chg === null ? '—' : sgn(chg, function (x) { return nf(x, 2); }) + ' %';
     $('sChg').className = chg === null ? '' : chg >= 0 ? 'up' : 'down';
@@ -362,11 +362,11 @@
         var src = String(x.info.icon || '').trim();
         var ic = /^(data:image\/|https:\/\/)/i.test(src) ? '<img src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<i>w</i>\'">' : '<i>w</i>';
         return '<button data-w="' + esc(x.info.uuid) + '">' + ic + '<span>' + esc(x.info.name) + '<small>Détecté dans ce navigateur</small></span></button>';
-      }).join('') + '<button data-w="demo"><i>I</i><span>Compte démo<small>Sans wallet : une adresse de test est créée dans ce navigateur</small></span></button>';
+      }).join('') + '<button data-w="demo"><i>O</i><span>Compte démo<small>Sans wallet : une adresse de test est créée dans ce navigateur</small></span></button>';
       el.querySelector('.fine').innerHTML = l.length ? 'La connexion demande une signature gratuite pour prouver que l’adresse est la vôtre. Aucune transaction, aucun gaz.' :
         'Aucun wallet détecté. Installez <a href="https://metamask.io/download/" target="_blank" rel="noopener">MetaMask</a> ou <a href="https://rabby.io/" target="_blank" rel="noopener">Rabby</a>, puis rechargez la page ; ouvrez-la en http(s), pas en fichier local.';
     };
-    var done = sheet('<h2>Connecter un wallet</h2><p>Votre adresse devient votre compte Icarus.</p><div class="wl"></div><p class="err" role="alert"></p><p class="fine"></p>', function (el, done) {
+    var done = sheet('<h2>Connecter un wallet</h2><p>Votre adresse devient votre compte Owlysium.</p><div class="wl"></div><p class="err" role="alert"></p><p class="fine"></p>', function (el, done) {
       draw(el, done);
       openWallet.redraw = function () { if (walletOpen && el.isConnected && !el.querySelector('button:disabled')) draw(el, done); };
       el.querySelector('.wl').onclick = function (e) {
@@ -384,7 +384,7 @@
   function openAccount() {
     var w = Wallet.state();
     sheet('<h2>' + esc(w.name || 'Wallet') + '</h2><p class="num" style="word-break:break-all">' + esc(w.address) + '</p>' +
-      '<dl class="kv"><div><dt>Réseau du wallet</dt><dd>' + esc(Wallet.chainName() || '—') + '</dd></div><div><dt>Compte Icarus</dt><dd>USDC de test</dd></div></dl>' +
+      '<dl class="kv"><div><dt>Réseau du wallet</dt><dd>' + esc(Wallet.chainName() || '—') + '</dd></div><div><dt>Compte Owlysium</dt><dd>USDC de test</dd></div></dl>' +
       '<button class="go ink" data-copy>Copier l’adresse</button><button class="go" data-out style="border:1px solid var(--ink)">Déconnecter</button>', function (el, done) {
         el.querySelector('[data-copy]').onclick = function (e) {
           var b = e.currentTarget;
