@@ -5,206 +5,118 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1b1640">
   <title>Owlysium | Meet Owly</title>
-  <meta name="description" content="Owly is a tiny, very smart owl living on Elysium. A community memecoin for memes, art and good vibes.">
+  <meta name="description" content="Owly is a tiny, very smart 3D owl living on Elysium. Chat with him, collect the flock, join the community.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
-<body>
-  <div class="page" id="top">
-    <header class="topbar wrap">
-      <a class="brand" href="#top" aria-label="Owlysium home">
-        <span class="brand-mark" data-owl="mini"></span>
-        Owlysium
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="#about">about</a>
-        <a href="#ask">ask Owly</a>
-        <a href="#pfps">PFPs</a>
-      </nav>
-      <a class="btn btn-buy" href="#" data-buy target="_blank" rel="noopener noreferrer">buy $OWLY <span aria-hidden="true">↗</span></a>
-    </header>
+<body data-page="home">
+  <header data-site-header></header>
 
-    <main>
-      <section class="hero" aria-labelledby="title">
-        <canvas class="stars" aria-hidden="true"></canvas>
-        <h1 class="hero-name" id="title" aria-label="OWLYSIUM">
-          <svg viewBox="0 0 1680 230" aria-hidden="true"><text x="6" y="210" textLength="1668" lengthAdjust="spacingAndGlyphs">OWLYSIUM</text></svg>
-        </h1>
-
-        <svg class="hero-scene" viewBox="0 0 1600 800" aria-hidden="true">
-          <defs>
-            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/>
-              <stop offset="1" stop-color="#fff4d6" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="islandTop" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#8ef0c4"/><stop offset="1" stop-color="#47c79b"/>
-            </linearGradient>
-            <linearGradient id="islandRock" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#5a4bb0"/><stop offset="1" stop-color="#2a2170"/>
-            </linearGradient>
-          </defs>
-          <circle cx="1300" cy="330" r="260" fill="url(#moonGlow)"/>
-          <circle class="moon" cx="1300" cy="330" r="120" fill="#fff1cf"/>
-          <circle cx="1255" cy="300" r="20" fill="#f3dfb2"/><circle cx="1335" cy="370" r="28" fill="#f3dfb2"/><circle cx="1340" cy="285" r="11" fill="#f3dfb2"/>
-
-          <g class="float-wrap" transform="translate(560 -60) scale(.8)"><g class="float float-a">
-            <path d="M120 600 Q250 560 380 600 L330 660 Q250 720 170 660Z" fill="url(#islandRock)" stroke="#120e2e" stroke-width="5" stroke-linejoin="round"/>
-            <path d="M110 600 Q250 548 390 600 Q250 622 110 600Z" fill="url(#islandTop)" stroke="#120e2e" stroke-width="5" stroke-linejoin="round"/>
-          </g></g>
-          <g transform="translate(-280 40)"><g class="float float-b">
-            <path d="M560 690 Q620 670 680 690 L655 722 Q620 748 585 722Z" fill="url(#islandRock)" stroke="#120e2e" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M552 690 Q620 662 688 690 Q620 702 552 690Z" fill="url(#islandTop)" stroke="#120e2e" stroke-width="4" stroke-linejoin="round"/>
-          </g></g>
-
-          <!-- Owly's island -->
-          <g class="float float-main">
-            <path d="M960 680 Q1180 620 1420 680 L1360 760 Q1300 830 1190 838 Q1080 830 1020 760Z" fill="url(#islandRock)" stroke="#120e2e" stroke-width="6" stroke-linejoin="round"/>
-            <path d="M1110 800 L1130 860 L1150 806 M1230 812 L1240 870 L1262 800" fill="none" stroke="#2a2170" stroke-width="10" stroke-linecap="round"/>
-            <path d="M945 680 Q1180 600 1435 680 Q1190 712 945 680Z" fill="url(#islandTop)" stroke="#120e2e" stroke-width="6" stroke-linejoin="round"/>
-            <!-- little lamp post -->
-            <path d="M1385 668 V560" stroke="#120e2e" stroke-width="8" stroke-linecap="round"/>
-            <circle class="lamp" cx="1385" cy="548" r="18" fill="#ffd36e" stroke="#120e2e" stroke-width="5"/>
-            <!-- book stack -->
-            <g stroke="#120e2e" stroke-width="5" stroke-linejoin="round">
-              <rect x="990" y="640" width="96" height="22" rx="4" fill="#ff8fb1"/>
-              <rect x="998" y="620" width="84" height="20" rx="4" fill="#7fd3ff"/>
-              <rect x="992" y="600" width="90" height="20" rx="4" fill="#ffd36e"/>
-            </g>
-            <foreignObject x="1060" y="300" width="300" height="390">
-              <button xmlns="http://www.w3.org/1999/xhtml" class="owl-hero" type="button" aria-label="Poke Owly" data-owl="hero"></button>
-            </foreignObject>
-          </g>
-        </svg>
-
-        <div class="bubble" role="status" aria-live="polite" hidden></div>
-
-        <div class="intro">
-          <p>The smartest little owl on Elysium.</p>
-          <div class="hero-controls">
-            <div class="actions">
-              <a class="btn btn-buy btn-lg" href="#" data-buy target="_blank" rel="noopener noreferrer">Buy $OWLY <span aria-hidden="true">↗</span></a>
-              <a class="btn btn-ghost btn-lg" href="#" data-x target="_blank" rel="noopener noreferrer">Follow on X</a>
-            </div>
-            <button class="ca-pill" type="button" aria-label="Copy contract address">
-              <strong class="ca-label">CA</strong>
-              <span class="ca-value" data-ca></span>
-              <span class="ca-icon" aria-hidden="true">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10.5" height="10.5" rx="2"/><path d="M12.8 6.8V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v6.3a2 2 0 0 0 2 2h2.3"/></svg>
-              </span>
-            </button>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <canvas class="stars" aria-hidden="true"></canvas>
+      <div class="moon" aria-hidden="true"></div>
+      <h1 class="hero-name" id="title" aria-label="OWLYSIUM">
+        <svg viewBox="0 0 1680 230" aria-hidden="true"><text x="6" y="210" textLength="1668" lengthAdjust="spacingAndGlyphs">OWLYSIUM</text></svg>
+      </h1>
+      <div class="hero-3d" id="hero3d" aria-label="Owly, a 3D owl. Click him." role="img"></div>
+      <div class="bubble" role="status" aria-live="polite" hidden></div>
+      <div class="intro">
+        <p>The smartest little owl on Elysium.</p>
+        <div class="hero-controls">
+          <div class="actions">
+            <a class="btn btn-buy btn-lg" data-buy target="_blank" rel="noopener noreferrer">Buy $OWLY <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-cream btn-lg" data-x target="_blank" rel="noopener noreferrer">Follow on X</a>
           </div>
+          <button class="ca-pill" type="button" aria-label="Copy contract address">
+            <strong class="ca-label">CA</strong>
+            <span class="ca-value" data-ca></span>
+            <span class="ca-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10.5" height="10.5" rx="2"/><path d="M12.8 6.8V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2v6.3a2 2 0 0 0 2 2h2.3"/></svg></span>
+          </button>
+        </div>
+      </div>
+      <p class="hero-hint" aria-hidden="true">psst, click him</p>
+    </section>
+
+    <div class="wrap">
+      <section class="features" aria-label="About Owly">
+        <article class="card card-idea">
+          <div class="card-art"><img data-render="professor" alt="Professor Owly in glasses and a graduation cap"></div>
+          <h2>A simple idea</h2>
+          <p>A tiny owl with big brains, born on Elysium.</p>
+        </article>
+        <article class="card card-community">
+          <div class="card-art trio">
+            <img data-render="dj" alt="DJ Owly"><img data-render="king" alt="King Owly"><img data-render="astro" alt="Astro Owly">
+          </div>
+          <h2>A real community</h2>
+          <p>A flock of night owls building after dark.</p>
+        </article>
+        <article class="card card-culture">
+          <div class="card-art"><img data-render="cozy" alt="Cozy Owly in a red scarf"></div>
+          <h2>For the culture</h2>
+          <p>Memes, art, videos and good hoots.</p>
+        </article>
+      </section>
+
+      <section class="teaser teaser-chat" aria-labelledby="ask-title">
+        <canvas class="stars" aria-hidden="true"></canvas>
+        <div class="teaser-art"><img data-render="classic" data-zoom="0.95" alt="Owly with his glasses"></div>
+        <div class="teaser-copy">
+          <span class="eyebrow">AI owl · online</span>
+          <h2 id="ask-title">Ask Owly anything</h2>
+          <p>He reads every book on Elysium at night. Ask about the chain, the flock, or just say gm.</p>
+          <div class="chips">
+            <a href="chat.html?q=What%20makes%20Elysium%20special%3F">What makes Elysium special?</a>
+            <a href="chat.html?q=Tell%20me%20an%20owl%20joke">Tell me an owl joke</a>
+            <a href="chat.html?q=Who%20are%20you%2C%20Owly%3F">Who are you, Owly?</a>
+          </div>
+          <a class="btn btn-buy btn-lg" href="chat.html">Open the full chat <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
-      <div class="wrap">
-        <section class="features" id="about" aria-label="About Owly">
-          <article class="card card-idea">
-            <div class="card-art" data-owl="feature" data-acc="cap" data-bg="#ffe3a3"></div>
-            <div>
-              <h2>A simple idea</h2>
-              <p>A tiny owl with big brains, born on Elysium.</p>
-            </div>
-          </article>
-          <article class="card card-community">
-            <div class="card-art trio">
-              <span data-owl="feature" data-acc="headphones" data-bg="#b9f3da"></span>
-              <span data-owl="feature" data-acc="glasses" data-bg="#c9c3ff"></span>
-              <span data-owl="feature" data-acc="crown" data-bg="#ffc6d8"></span>
-            </div>
-            <div>
-              <h2>A real community</h2>
-              <p>A flock of night owls building after dark</p>
-            </div>
-          </article>
-          <article class="card card-culture">
-            <div class="card-art" data-owl="feature" data-acc="scarf" data-bg="#bfe6ff"></div>
-            <div>
-              <h2>For the culture</h2>
-              <p>Memes, art, videos<br>and good hoots</p>
-            </div>
-          </article>
-        </section>
+      <section class="teaser teaser-flock" aria-labelledby="flock-title">
+        <div class="teaser-copy">
+          <span class="eyebrow eyebrow-dark">8 characters · free</span>
+          <h2 id="flock-title">Which Owly are you?</h2>
+          <p>Spin them in 3D, dress them up, and download your PFP or a transparent sticker in one click.</p>
+          <a class="btn btn-ink btn-lg" href="characters.html">Get the characters <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="flock-row">
+          <a href="characters.html#wizard"><img data-render="wizard" alt="Wizard Owly"></a>
+          <a href="characters.html#dj"><img data-render="dj" alt="DJ Owly"></a>
+          <a href="characters.html#night"><img data-render="night" alt="Night Owly"></a>
+          <a href="characters.html#king"><img data-render="king" alt="King Owly"></a>
+        </div>
+      </section>
 
-        <section class="ask" id="ask" aria-labelledby="ask-title">
-          <div class="ask-owl" data-owl="feature" data-acc="glasses" data-bg="transparent"></div>
-          <div class="ask-box">
-            <h2 id="ask-title">Ask Owly anything</h2>
-            <p class="ask-sub">He reads every book on Elysium at night. Keep it short, he's tiny.</p>
-            <div class="chat" aria-live="polite">
-              <div class="msg msg-owl">Hoo! I'm Owly. Ask me about Elysium, the flock, or life as a very small genius.</div>
-            </div>
-            <form class="chat-form">
-              <label class="sr-only" for="chat-input">Your question</label>
-              <input id="chat-input" name="q" autocomplete="off" maxlength="300" placeholder="What makes Elysium special?">
-              <button class="btn btn-buy" type="submit">Ask</button>
-            </form>
-          </div>
-        </section>
-
-        <section class="pfp" id="pfps" aria-labelledby="pfp-title">
-          <div class="pfp-preview">
-            <div class="pfp-stage" data-owl="pfp"></div>
-          </div>
-          <div class="pfp-controls">
-            <h2 id="pfp-title">Which Owly are you?</h2>
-            <p>Build your own, then download it for X or wherever you post.</p>
-            <fieldset>
-              <legend>Gear</legend>
-              <div class="chips" data-group="acc"></div>
-            </fieldset>
-            <fieldset>
-              <legend>Feathers</legend>
-              <div class="chips swatches" data-group="body"></div>
-            </fieldset>
-            <fieldset>
-              <legend>Sky</legend>
-              <div class="chips swatches" data-group="bg"></div>
-            </fieldset>
-            <div class="actions">
-              <button class="btn btn-buy btn-lg" type="button" data-download>Download PNG <span aria-hidden="true">↓</span></button>
-              <button class="btn btn-ghost-dark btn-lg" type="button" data-random>Surprise me</button>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <div class="wrap">
-      <footer class="join" aria-labelledby="join-title">
-        <svg class="join-scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#2b1f6e"/><stop offset=".55" stop-color="#9b5fc0"/><stop offset="1" stop-color="#ffb38a"/>
-            </linearGradient>
-          </defs>
-          <rect width="1200" height="420" fill="url(#dusk)"/>
-          <circle cx="600" cy="330" r="90" fill="#ffd9a0"/>
-          <path d="M0 340 Q300 300 600 335 T1200 330 V420 H0Z" fill="#3b2a86"/>
-          <path d="M0 370 Q320 345 640 372 T1200 368 V420 H0Z" fill="#241a5c"/>
-          <path d="M380 352 Q600 326 820 352" fill="none" stroke="#120e2e" stroke-width="8" stroke-linecap="round"/>
+      <section class="join" aria-labelledby="join-title">
+        <svg class="join-scene" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1f6e"/><stop offset=".55" stop-color="#9b5fc0"/><stop offset="1" stop-color="#ffb38a"/></linearGradient></defs>
+          <rect width="1200" height="460" fill="url(#dusk)"/>
+          <circle cx="600" cy="360" r="110" fill="#ffd9a0"/>
+          <path d="M0 370 Q300 330 600 365 T1200 360 V460 H0Z" fill="#3b2a86"/>
+          <path d="M0 405 Q320 380 640 407 T1200 403 V460 H0Z" fill="#241a5c"/>
         </svg>
         <div class="join-flock">
-          <span data-owl="back"></span><span data-owl="back" data-body="#ff8fb1"></span><span data-owl="back" data-body="#47c79b"></span>
+          <img data-render="classic" data-roty="3.14" data-bg="none" alt="">
+          <img data-render="dj" data-roty="3.14" data-bg="none" alt="">
+          <img data-render="astro" data-roty="3.14" data-bg="none" alt="">
         </div>
         <div class="join-copy">
           <h2 id="join-title">Join the<br>Owly Flock</h2>
-          <div class="actions">
-            <a class="btn btn-ghost btn-lg" href="#" data-chat target="_blank" rel="noopener noreferrer">Join the Chat</a>
-          </div>
+          <a class="btn btn-cream btn-lg" data-chat target="_blank" rel="noopener noreferrer">Join the Chat</a>
         </div>
-      </footer>
-      <div class="disclaimer">
-        <p><strong>$OWLY</strong> is a community-run memecoin on Elysium, made for fun. It has no intrinsic value and no promise of financial return.</p>
-        <p>Crypto assets are very volatile and you can lose everything you put in. Nothing on this page is financial advice. Always check the contract address on the official X account. Fake tokens are common.</p>
-      </div>
+      </section>
     </div>
-  </div>
+  </main>
+
+  <footer data-site-footer></footer>
   <script src="config.js"></script>
-  <script src="owl.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="home.js"></script>
 </body>
 </html>

@@ -1,12 +1,20 @@
 # Owlysium
 
-Owly is a tiny, very smart owl living on Elysium: a community site with an interactive mascot.
+Owly is a tiny, very smart owl living on Elysium. Real-time 3D mascot (Three.js, toon shading + ink outlines), built entirely from code, no model files.
 
-- **Hero**: Owly follows your cursor, blinks, and hoots with a fun fact when you click him.
-- **Ask Owly**: a small AI chat (Groq) in Owly's voice, with offline answers if no key is set.
-- **PFP builder**: choose gear, feathers and sky, then download a 1000×1000 PNG.
+## Pages
 
-Everything is drawn in SVG (`owl.js`), with no image assets.
+- `index.html`: 3D hero (Owly follows your cursor, blinks, hops and hoots when clicked), about cards, chat and characters teasers, community.
+- `chat.html`: full-page chat with Owly. Live 3D Owly reacts while thinking and talking, outfits, suggestions, history saved in the browser.
+- `characters.html`: the 8-character flock. 3D studio (drag to spin), gear/feathers/sky customizer, download PFP (1024 px) or transparent sticker, or the whole pack.
+
+## Files
+
+- `owl3d.js`: the 3D owl, island, live stage and PNG renderer
+- `site.js`: shared header, footer, links, CA pill
+- `chat-core.js`: chat logic (Groq via `/api/chat`, offline fallback)
+- `config.js`: CA and links
+- `vendor/`: Three.js r170 (MIT)
 
 ## Configuration
 
@@ -21,7 +29,5 @@ Empty values show "Launching soon" and disable the matching buttons.
 ## Deploy (Vercel)
 
 1. Import this repo into Vercel (framework: Other, no build step).
-2. Add the `GROQ_API_KEY` environment variable (optional `GROQ_MODEL`).
+2. Add `GROQ_API_KEY` (optional `GROQ_MODEL`) so Owly answers with AI.
 3. Deploy.
-
-Run locally with `npx serve .` (the chat then uses offline answers).

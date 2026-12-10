@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1640">
+  <title>Characters | Owlysium</title>
+  <meta name="description" content="Spin the Owly characters in 3D, dress them up and download PFPs and stickers.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body data-page="characters">
+  <header data-site-header></header>
+
+  <main class="wrap">
+    <section class="page-intro">
+      <span class="eyebrow eyebrow-dark">The flock</span>
+      <h1>Get your Owly</h1>
+      <p>Every character is real 3D. Drag to spin, click to make him hop, then grab a PFP for X or a transparent sticker for your memes.</p>
+    </section>
+
+    <section class="studio" aria-label="Owly studio">
+      <div class="studio-stage" id="studioStage">
+        <div class="studio-3d" id="studio3d"></div>
+        <span class="studio-tip" aria-hidden="true">↔ drag to spin · click to hop</span>
+        <span class="studio-name" data-name>Owly</span>
+      </div>
+      <div class="studio-panel">
+        <fieldset>
+          <legend>Character</legend>
+          <div class="preset-row" data-presets></div>
+        </fieldset>
+        <fieldset>
+          <legend>Gear <small>mix and match</small></legend>
+          <div class="chips chips-toggle" data-gear></div>
+        </fieldset>
+        <fieldset>
+          <legend>Feathers</legend>
+          <div class="chips swatches" data-feathers></div>
+        </fieldset>
+        <fieldset>
+          <legend>Sky</legend>
+          <div class="chips swatches" data-skies></div>
+        </fieldset>
+        <div class="studio-actions">
+          <button class="btn btn-buy btn-lg" type="button" data-dl="pfp">Download PFP <span aria-hidden="true">↓</span></button>
+          <button class="btn btn-ghost-dark btn-lg" type="button" data-dl="sticker">Sticker (transparent)</button>
+          <button class="btn btn-ghost-dark btn-lg" type="button" data-random>🎲 Random</button>
+        </div>
+        <p class="fine">PNG, 1024 × 1024. Free to use for the community.</p>
+      </div>
+    </section>
+
+    <section class="flock" aria-labelledby="flock-title">
+      <div class="flock-head">
+        <h2 id="flock-title">Meet the flock</h2>
+        <button class="btn btn-ink btn-lg" type="button" data-pack>Download all 8 PFPs <span aria-hidden="true">↓</span></button>
+      </div>
+      <div class="flock-grid" data-grid></div>
+    </section>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script src="config.js"></script>
+  <script type="module" src="characters.js"></script>
+</body>
+</html>
