@@ -1,7 +1,7 @@
 /* Owlysium — configuration. Everything adjustable lives here. */
 window.ICARUS_CONFIG = {
   NAME: 'Owlysium',
-  CA: '',                 // token contract address shown in the header and footer; leave empty until it exists
+  CA: '0x4cc4ed0d874ab907795a83e5ab01ff17509c1283',                 // token contract address shown in the header and footer; leave empty until it exists
   REPO: 'https://github.com/M98product/spc',
   // Live trading goes through Hyperliquid. BUILDER is the 0x address that receives Owlysium's fee; it must hold at least
   // 100 USDC in its Hyperliquid perps account. Leave it empty and orders are sent with no Owlysium fee.
