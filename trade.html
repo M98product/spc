@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owlysium — Terminal</title>
-<meta name="description" content="Trade perpetuals long or short, with a 1% fee when you open and nothing else.">
+<meta name="description" content="Trade perpetuals long or short, live on Hyperliquid. Owlysium takes 0.1% when you open and nothing when you close.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -22,7 +22,7 @@
   <button class="ca" data-ca type="button"><span>CA:</span><code>…</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M10.500 3.500v-1h-8v8h1" fill="none" stroke="currentColor" stroke-width="1.300"/></svg></button>
   <button class="pill" id="walletBtn">Connect wallet</button>
 </header>
-<div class="testnote"><span><b>Test mode.</b> Prices are the real market’s; the USDC is play money and no transaction is sent on-chain.</span></div>
+<div class="testnote"><span id="modeNote">Connect a wallet to trade live on Hyperliquid, or open a demo account to practise with play money.</span></div>
 
 <nav class="views" id="views" aria-label="Terminal sections">
   <a href="#desk" data-v="desk" class="on">Desk</a>
@@ -114,7 +114,7 @@
     <dl class="sum">
       <div><dt>Estimated entry price</dt><dd id="qPx">—</dd></div>
       <div><dt>Position size</dt><dd id="qSize">—</dd></div>
-      <div><dt>Liquidation price</dt><dd id="qLiq">—</dd></div>
+      <div><dt>Liquidation price, estimated</dt><dd id="qLiq">—</dd></div>
       <div><dt>Opening fee (<span id="feePct">1</span>%)</dt><dd id="qFee">—</dd></div>
       <div><dt>Closing fee</dt><dd id="qClose">—</dd></div>
       <div class="tot"><dt>Debited from balance</dt><dd id="qCost">—</dd></div>
@@ -134,7 +134,7 @@
 
   <section class="side" aria-label="Account">
     <h2>Account</h2>
-    <div class="eq"><span id="aEq">—</span><small>test USDC</small></div>
+    <div class="eq"><span id="aEq">—</span><small id="aUnit">play USDC</small></div>
     <dl>
       <div><dt>Available balance</dt><dd id="aBal">—</dd></div>
       <div><dt>Margin in use</dt><dd id="aUsed">—</dd></div>
@@ -144,7 +144,8 @@
     </dl>
     <div class="steps5" id="checklist"></div>
     <div class="row">
-      <button class="act" id="faucet">Get 10,000 test USDC</button>
+      <a class="act" id="deposit" href="https://app.hyperliquid.xyz/trade" target="_blank" rel="noopener" hidden>Deposit or withdraw on Hyperliquid</a>
+      <button class="act" id="faucet">Get 10,000 play USDC</button>
       <button class="act" id="resetAcct">Reset account</button>
     </div>
   </section>
@@ -164,7 +165,7 @@
   <div class="ftw">
     <div class="ftb">
       <a class="brand" href="index.html"><img src="brand/owlysium-logo-128.png" alt="" width="34" height="34">Owlysium</a>
-      <p>A perpetuals terminal for people with a conviction. One percent when you open, nothing after.</p>
+      <p>A perpetuals terminal for people with a conviction. Live on Hyperliquid. A tenth of a percent when you open, nothing from us after.</p>
       <button class="ca wide" data-ca data-full type="button"><span>CA:</span><code>…</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M10.500 3.500v-1h-8v8h1" fill="none" stroke="currentColor" stroke-width="1.300"/></svg></button>
       <a class="xfollow" href="https://x.com/Owlysiumm" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.750 3h3.070l-6.700 7.660L22 21h-6.170l-4.830-6.320L5.470 21H2.400l7.170-8.190L2 3h6.330l4.370 5.770L17.750 3Zm-1.080 16.200h1.700L7.400 4.730H5.570l11.100 14.470Z"/></svg><span>Follow @Owlysiumm</span></a>
       <span class="feed down" id="ftStatus"><i></i><span>Connecting to the market feed…</span></span>
@@ -174,7 +175,7 @@
     <nav aria-label="Sources"><h3>Sources</h3><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts by TradingView</a><a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api" target="_blank" rel="noopener">Prices from the Hyperliquid API</a><a href="https://x.com/Owlysiumm" target="_blank" rel="noopener">Owlysium on X</a><a href="https://github.com/M98product/spc" target="_blank" rel="noopener">Source code on GitHub</a></nav>
   </div>
   <div class="ftl">
-    <span>© <span id="ftYear">2026</span> Owlysium. Test mode: balances are play money. Nothing here is investment advice; leveraged trading can lose your entire stake.</span>
+    <span>© <span id="ftYear">2026</span> Owlysium. Live orders are executed on Hyperliquid with your own funds; demo accounts use play money. Nothing here is investment advice, leveraged trading can lose your entire stake, and the service is not offered where it is prohibited.</span>
     <button type="button" id="ftTop">Back to top</button>
   </div>
 </footer>
@@ -185,7 +186,9 @@
 <script src="js/config.js"></script>
 <script src="js/feed.js"></script>
 <script src="js/wallet.js"></script>
+<script src="js/vendor/hyperliquid.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/live.js"></script>
 <script src="js/app.js"></script>
 <script src="js/views.js"></script>
 <script src="js/tour.js"></script>

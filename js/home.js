@@ -140,25 +140,26 @@
   (function () {
     var max = C.MARKETS[0].lev, mmr = 1 / (2 * max), rows = '';
     [2, 5, 10, 20, max].filter(function (l, i, a) { return l <= max && a.indexOf(l) === i; }).forEach(function (l) {
-      rows += '<tr><td>' + l + 'x</td><td>' + nf((1 / l - mmr) * 100, 2) + '%</td><td>' + nf(l * C.FEE_OPEN_BPS / 100, 0, 1) + '%</td></tr>';
+      rows += '<tr><td>' + l + 'x</td><td>' + nf((1 / l - mmr) * 100, 2) + '%</td><td>' + nf(l * (C.OWL_FEE_BPS + C.EXCH_FEE_BPS) / 100, 0, 2) + '%</td></tr>';
     });
     $('riskT').tBodies[0].innerHTML = rows;
   })();
 
   /* ——— fee calculator ——— */
-  var rate = C.FEE_OPEN_BPS / 1e4, out = C.FEE_CLOSE_BPS / 1e4;
+  var owl = C.OWL_FEE_BPS / 1e4, ex = C.EXCH_FEE_BPS / 1e4;
   function calc() {
     var m = +$('cMr').value, l = +$('cLr').value, p = +$('cPr').value / 100;
-    var n = m * l, fee = n * rate, gross = n * p, net = Math.max(-m, gross - n * (1 + p) * out) - fee;
+    var n = m * l, fo = n * owl, fx = n * ex + n * (1 + p) * ex, fee = fo + fx, gross = n * p, net = Math.max(-m, gross) - fee;
+    $('cO').textContent = nf(fo, 2) + ' USDC'; $('cX').textContent = nf(fx, 2) + ' USDC'; $('cB').textContent = nf((owl + 2 * ex) * 100, 2) + '%';
     $('cM').textContent = nf(m, 0) + ' USDC'; $('cL').textContent = l + 'x';
     $('cP').textContent = (p >= 0 ? '+' : '−') + nf(Math.abs(p * 100), 1) + '%';
     $('cFee').textContent = nf(fee, 2);
     $('cN').textContent = nf(n, 0) + ' USDC';
     $('cR').textContent = nf(fee / m * 100, 0, 1) + '% of your stake';
     $('cNet').textContent = (net >= 0 ? '+' : '−') + nf(Math.abs(net), 2) + ' USDC';
-    $('cSay').textContent = p * l <= -1 + 1 / (2 * 40) ? 'At this leverage, a move that far against you liquidates the position: the stake is lost, on top of the fee.' :
-      net >= 0 ? 'Once the first one percent is behind you, the rest of the move is yours.' :
-      'Until the market has moved 1% your way, the position is under water by the amount of the fee.';
+    $('cSay').textContent = p * l <= -1 + 1 / (2 * 40) ? 'At this leverage, a move that far against you liquidates the position: the stake is lost, on top of the fees.' :
+      net >= 0 ? 'Once the fees are covered, the rest of the move is yours.' :
+      'Until the market has moved far enough to cover the fees, the position is under water by their amount.';
   }
   ['cMr', 'cLr', 'cPr'].forEach(function (id) { $(id).oninput = calc; }); calc();
 })();

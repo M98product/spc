@@ -1,6 +1,7 @@
 # Owlysium
 
-A perpetuals terminal: go long or short with leverage, pay a 1% fee when you open, connect a wallet, chart on TradingView.
+A perpetuals terminal on Hyperliquid: go long or short with leverage from your own wallet, chart on TradingView.
+Wallets trade live with real USDC; a demo account trades play money on the same live prices.
 
 ## Run
 
@@ -10,22 +11,33 @@ Static site, no build step. Serve it over http(s) (wallets do not inject on `fil
 
 Then open `/` (landing page) or `/trade.html` (terminal). To publish: `npx vercel`, Netlify or Cloudflare Pages.
 
-## What is wired up
+## How live trading works
 
-- **Prices, order book, trades, funding, open interest**: public Hyperliquid API (WebSocket, REST fallback, automatic reconnect) — `js/feed.js`
-- **Chart**: TradingView Advanced Chart widget, one symbol per market — `js/app.js`
-- **Wallet**: EIP-6963 + `window.ethereum` (MetaMask, Rabby, Phantom, Coinbase…), free signature, demo account — `js/wallet.js`
-- **Engine**: isolated margin, market and limit orders, TP/SL, liquidation, hourly funding, partial close,
-  catch-up on real candles when you return to the page — `js/engine.js`
-- **Landing page**: temple backdrop, paintings with scroll parallax, 3D live market plate — `js/home.js`, `art/`
+- Orders are executed on **Hyperliquid**, from the user's own account there. Owlysium never holds funds.
+- On the first order the wallet signs two approvals: a **trading key** generated and kept in the browser (it can place and
+  cancel orders, never withdraw), and **Owlysium's fee**.
+- Every later order is signed by the trading key, so there is no wallet pop-up per trade.
+- Users deposit and withdraw USDC on Hyperliquid itself.
 
-## Settings
+## Fees
 
-Everything is in `js/config.js`: fees (`FEE_OPEN_BPS: 100` = 1%, `FEE_CLOSE_BPS`), markets and TradingView symbols,
-starting balance, chart language.
+- `BUILDER` in `js/config.js` is the **0x address** that receives Owlysium's fee through Hyperliquid builder codes.
+  It must hold at least 100 USDC in its Hyperliquid perps account. While it is empty, orders carry **no Owlysium fee**.
+- `OWL_FEE_BPS: 10` is 0.1% of position size on opening orders, the maximum Hyperliquid allows on perps. Closing orders,
+  take-profits and stop-losses are sent without it.
+- Hyperliquid charges its own fee on every fill, on top.
 
-## Known limit
+## Files
 
-This is test mode: the USDC is play money stored per address in the browser, and no order is sent on-chain.
-Going live needs an audited settlement contract (deposits, margin, liquidations) or a backend that routes orders
-to an exchange; `Engine.place / close / cancel` are the only points to rewire.
+- `js/feed.js` — prices, order book, trades, funding (public Hyperliquid API, WebSocket with REST fallback)
+- `js/live.js` — live engine: approvals, orders, stops, account reading; also the switch between live and demo
+- `js/engine.js` — demo engine: simulated margin, fees, liquidation, ledger, the Argus rules
+- `js/vendor/hyperliquid.js` — bundled `@nktkas/hyperliquid` 0.33.3 and `viem` 2.58 (signing and API client)
+- `js/app.js`, `js/views.js`, `js/tour.js` — terminal screens, sections and guided tour
+- `js/wallet.js` — EIP-6963 wallet connection and demo account
+- `js/home.js`, `js/site.js` — landing page and shared header/footer
+
+## Before announcing it
+
+The live path was verified against a simulated exchange (payload shapes and signatures), not against Hyperliquid itself.
+Place a small real order first: open, set a stop, close, and check the fills on Hyperliquid.

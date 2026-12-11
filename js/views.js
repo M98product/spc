@@ -36,7 +36,7 @@
     var n = st.history.length;
     var card = function (l, v, c) { return '<div><span>' + l + '</span><b class="' + (c || '') + '">' + v + '</b></div>'; };
     var out = h + '<div class="in"><div class="cards">' +
-      card('Equity', F.usd(a.equity) + '<small>test USDC</small>') + card('Available balance', F.usd(a.balance)) + card('Margin in use', F.usd(a.used + a.reserved)) +
+      card('Equity', F.usd(a.equity) + '<small>' + (Engine.live() ? 'USDC' : 'play USDC') + '</small>') + card('Available balance', F.usd(a.balance)) + card('Margin in use', F.usd(a.used + a.reserved)) +
       card('Unrealized P&amp;L', F.sgn(a.pnl), cls(a.pnl)) + card('Realized P&amp;L', F.sgn(real), cls(real)) + card('Fees paid', F.usd(a.fees)) +
       card('Closed trades', n) + card('Win rate', n ? F.nf(wins / n * 100, 0) + '%' : '—') + '</div>';
     // exposure per market
@@ -65,8 +65,8 @@
   /* ——— Leaderboard ——— */
   function leaderboard() {
     var l = Engine.accounts();
-    var h = head('Leaderboard, <em>this device.</em>', 'Every account that has traded in this browser, ranked by equity.');
-    if (!l.length) return h + needWallet('the leaderboard');
+    var h = head('Leaderboard, <em>demo accounts.</em>', 'Demo accounts that have traded in this browser, ranked by equity.');
+    if (!l.length) return h + '<div class="in"><div class="empty" style="background:var(--cloud);border:1px solid var(--rule)"><b>No demo accounts yet</b>Open a demo account from the Connect wallet button and it will be ranked here.</div></div>';
     return h + '<div class="in"><div class="scroll"><table><thead><tr><th>Rank</th><th>Account</th><th>Equity</th><th>Return</th><th>Realized P&amp;L</th><th>Closed trades</th><th>Win rate</th><th>Open</th></tr></thead><tbody>' +
       l.map(function (a, i) {
         var ret = (a.equity / C.START_BALANCE - 1) * 100, rank = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][i] || String(i + 1);
@@ -74,24 +74,24 @@
           '</td><td>' + F.usd(a.equity) + '</td><td class="' + cls(ret) + '">' + pct(ret) + '</td><td class="' + cls(a.realized) + '">' + F.sgn(a.realized) + '</td><td>' + a.trades + '</td><td>' +
           (a.trades ? F.nf(a.wins / a.trades * 100, 0) + '%' : '—') + '</td><td>' + a.open + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="note">Accounts are stored in this browser, so this board ranks the wallets and demo accounts used on this device. A board shared between all traders needs a server, which Owlysium does not have in test mode. Return is measured against the ' + F.usd(C.START_BALANCE) + ' starting credit; faucet top-ups count as equity.</p></div>';
+      '<p class="note">Demo accounts are stored in this browser, so this board ranks the ones used on this device. Live accounts are not ranked: a board shared between all traders needs a server, which Owlysium does not run. Return is measured against the ' + F.usd(C.START_BALANCE) + ' starting credit; faucet top-ups count as equity.</p></div>';
   }
 
   /* ——— Rules ——— */
   function rules() {
-    var fee = F.nf(C.FEE_OPEN_BPS / 100, 0, 2), out = C.FEE_CLOSE_BPS ? F.nf(C.FEE_CLOSE_BPS / 100, 0, 2) + '% of the position size' : 'nothing';
+    var owl = F.nf(C.OWL_FEE_BPS / 100, 0, 2), ex = F.nf(C.EXCH_FEE_BPS / 100, 0, 3);
     var art = function (n, t, body) { return '<article><h3><i>' + n + '</i>' + t + '</h3>' + body + '</article>'; };
-    return head('Rules, <em>cut in stone.</em>', 'How the engine prices, charges and closes a position. The same rules apply to every account.') +
+    return head('Rules, <em>cut in stone.</em>', 'How a position is priced, charged and closed. Live orders are executed on Hyperliquid; demo accounts follow the same rules in this browser.') +
       '<div class="in"><div class="prose">' +
-      art('I', 'Fees', '<p>Opening a position costs <code>' + fee + '%</code> of its full size, which is your stake multiplied by your leverage. Closing costs ' + out + '.</p><p>The fee is taken from your balance on top of the stake, and the order ticket shows the exact amount before you confirm.</p>') +
-      art('II', 'Margin', '<p>Margin is isolated. Each position carries its own stake, and a loss on one can never draw on another or on your free balance.</p><p>The smallest stake is <code>' + Engine.MIN_MARGIN + ' USDC</code>. Leverage runs from 1x to the maximum of each market, listed below.</p>') +
+      art('I', 'Fees', '<p>Owlysium takes <code>' + owl + '%</code> of the position size when you open, and nothing when you close. The position size is your stake multiplied by your leverage.</p><p>Hyperliquid charges its own fee on every fill, <code>' + ex + '%</code> at its base tier. The order ticket shows both before you confirm.</p>') +
+      art('II', 'Margin', '<p>Margin is isolated. Each position carries its own stake, and a loss on one can never draw on another or on your free balance.</p><p>The smallest order is worth <code>10 USDC</code>. Leverage runs from 1x to the maximum of each market, listed below.</p>') +
       art('III', 'Liquidation', '<p>A long is liquidated when the price falls to <code>entry × (1 − 1/leverage + m)</code>, a short when it rises to <code>entry × (1 + 1/leverage − m)</code>, where <code>m = 1 / (2 × max leverage)</code>.</p><p>On liquidation the stake of that position is lost in full. A stop-loss placed before that price closes the position first.</p>') +
-      art('IV', 'Orders', '<p>Market orders fill at the best price in the live order book. Limit orders reserve stake and fee, then fill at your price once the market reaches it.</p><p>Take-profit and stop-loss close the whole position at the market price when it is crossed.</p>') +
-      art('V', 'Funding', '<p>Funding follows the hourly rate of the live market and accrues continuously while this tab is open. Longs pay shorts when the rate is positive, and the reverse when it is negative.</p><p>Accrued funding is settled when the position closes.</p>') +
-      art('VI', 'While you are away', '<p>Positions and orders live in this browser. When you come back, the engine replays the real candles since your last visit and applies any fill, stop or liquidation that would have happened.</p><p>If one candle crossed two of your levels, the engine assumes the worse one came first.</p>') +
-      '</div><h2>Maximum leverage by market</h2><div class="scroll"><table><thead><tr><th>Market</th><th>Max leverage</th><th>Liquidation distance at max</th><th>Opening fee at max, share of stake</th></tr></thead><tbody>' +
-      C.MARKETS.map(function (m) { var l = Feed.maxLev(m.coin); return '<tr><td>' + m.coin + '<span class="dim">' + F.esc(m.name) + '</span></td><td>' + l + 'x</td><td>' + F.nf(1 / (2 * l) * 100, 2) + '%</td><td>' + F.nf(l * C.FEE_OPEN_BPS / 100, 0, 1) + '%</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="note">Test mode: balances are play money and no order is sent on-chain.</p></div>';
+      art('IV', 'Orders', '<p>Market orders are sent as immediate-or-cancel orders up to 1% through the book, so they fill at once or not at all. Limit orders rest until the market reaches your price.</p><p>Take-profit and stop-loss close the whole position at the market price when it is crossed.</p>') +
+      art('V', 'Funding', '<p>Funding follows the hourly rate of the market. Longs pay shorts when the rate is positive, and the reverse when it is negative.</p><p>On a live account Hyperliquid settles it every hour; on a demo account it accrues while this tab is open.</p>') +
+      art('VI', 'While you are away', '<p>Live positions, orders, stops and liquidations are handled by Hyperliquid whether this page is open or not.</p><p>Demo positions live in this browser: on your return, the engine replays the real candles since your last visit and applies what would have happened.</p>') +
+      '</div><h2>Maximum leverage by market</h2><div class="scroll"><table><thead><tr><th>Market</th><th>Max leverage</th><th>Liquidation distance at max</th><th>Fees to open at max, share of stake</th></tr></thead><tbody>' +
+      C.MARKETS.map(function (m) { var l = Feed.maxLev(m.coin); return '<tr><td>' + m.coin + '<span class="dim">' + F.esc(m.name) + '</span></td><td>' + l + 'x</td><td>' + F.nf(1 / (2 * l) * 100, 2) + '%</td><td>' + F.nf(l * (C.OWL_FEE_BPS + C.EXCH_FEE_BPS) / 100, 0, 2) + '%</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="note">Live orders follow Hyperliquid’s own margin and liquidation engine, which is the final word; the formulas above are how this terminal estimates them and how demo accounts behave.</p></div>';
   }
 
   /* ——— Ledger ——— */
@@ -103,8 +103,8 @@
     return h + '<div class="in"><div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Market</th><th style="text-align:left">Detail</th><th>Amount</th><th>Balance after</th></tr></thead><tbody>' +
       st.ledger.map(function (e) {
         return '<tr><td style="font-family:var(--mono);font-weight:400">' + F.when(e.ts) + '</td><td style="font-family:var(--sans)">' + (KIND[e.type] || e.type) + '</td><td style="font-family:var(--sans)">' + (e.coin || '—') +
-          '</td><td style="text-align:left;font-family:var(--sans);white-space:normal;min-width:260px">' + F.esc(e.note) + '</td><td class="' + cls(e.amt) + '">' + (e.amt ? F.sgn(e.amt) : '—') + '</td><td>' + F.usd(e.bal) + '</td></tr>';
-      }).join('') + '</tbody></table></div><p class="note">Amounts are in test USDC. Opening a position debits stake and fee; closing credits what the position returns.</p></div>';
+          '</td><td style="text-align:left;font-family:var(--sans);white-space:normal;min-width:260px">' + F.esc(e.note) + '</td><td class="' + cls(e.amt) + '">' + (e.amt ? F.sgn(e.amt) : '—') + '</td><td>' + (e.bal === undefined ? '—' : F.usd(e.bal)) + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="note">' + (Engine.live() ? 'Read from your fills on Hyperliquid: each line shows realized profit or loss minus the fee of that fill.' : 'Amounts are in play USDC. Opening a position debits stake and fee; closing credits what the position returns.') + '</p></div>';
   }
 
   /* ——— Agent ——— */
@@ -116,6 +116,7 @@
   function agent() {
     var st = Engine.state(), h = head('Argus, <em>the watchman.</em>', 'A hundred eyes on your positions. Switch him on and he applies three plain rules for you, while this tab stays open.');
     if (!st) return h + needWallet('the agent');
+    if (Engine.live()) return h + '<div class="in"><div class="empty" style="background:var(--cloud);border:1px solid var(--rule)"><b>Argus watches demo accounts only</b>On a live account, protect a position with a take-profit and a stop-loss: they rest on Hyperliquid and work even when this page is closed.</div></div>';
     var a = st.agent;
     var sw = function (k, on) { return '<button class="sw" role="switch" aria-checked="' + !!on + '" data-sw="' + k + '" aria-label="' + k + '"></button>'; };
     var rule = function (k, on, t, p, val, unit, f) {
@@ -135,14 +136,14 @@
     var art = function (t, body) { return '<article><h3>' + t + '</h3>' + body + '</article>'; };
     return head('Docs, <em>the short version.</em>', 'Everything you need to place a first trade, in the order you will need it.') +
       '<div class="in"><p style="margin-bottom:22px"><button class="pill sun" data-tour style="border-radius:4px">Take the guided tour</button></p><div class="prose">' +
-      art('Connect', '<p>Press <b>Connect wallet</b> and pick MetaMask, Rabby, Phantom or any wallet your browser detects. You sign one free message to prove the address is yours; no transaction, no gas.</p><p>No wallet? The demo account creates a test address in this browser.</p>') +
-      art('Fund', '<p>Each new account is credited ' + F.usd(C.START_BALANCE) + ' test USDC. The faucet under Account adds ' + F.usd(C.FAUCET_AMOUNT) + ' more, once an hour.</p>') +
-      art('Open a position', '<ul><li>Pick a market at the top left of the desk.</li><li>Choose <b>Long</b> if you expect the price to rise, <b>Short</b> if you expect it to fall.</li><li>Enter a stake and a leverage. The ticket shows size, liquidation price and fee.</li><li>Press the button. The position appears under Positions.</li></ul>') +
+      art('Connect', '<p>Press <b>Connect wallet</b> and pick MetaMask, Rabby or any EVM wallet your browser detects. You sign one free message to prove the address is yours.</p><p>A wallet trades live. To practise with play money, choose the demo account instead.</p>') +
+      art('Fund', '<p>Live trading uses the USDC in your Hyperliquid account. Deposit and withdraw on <a href="' + C.HL_APP + '" target="_blank" rel="noopener">Hyperliquid</a>; Owlysium never holds your funds.</p><p>A demo account starts with ' + F.usd(C.START_BALANCE) + ' play USDC.</p>') +
+      art('Open a position', '<ul><li>Pick a market at the top left of the desk.</li><li>Choose <b>Long</b> if you expect the price to rise, <b>Short</b> if you expect it to fall.</li><li>Enter a stake and a leverage. The ticket shows size, liquidation price and fee.</li><li>Press the button. Your first live order asks your wallet to approve a trading key, which can trade but never withdraw.</li></ul>') +
       art('Limit orders', '<p>Switch the ticket to <b>Limit</b> and type a price, or click a price in the order book. Stake and fee are reserved until the order fills or you cancel it.</p>') +
       art('Protect and close', '<p>Tick <b>Take-profit and stop-loss</b> before opening, or press <b>TP / SL</b> on an open position. <b>Close</b> lets you exit 25, 50, 75 or 100% at the market price.</p>') +
-      art('The other sections', '<ul><li><b>Markets</b>: all ten markets side by side.</li><li><b>Portfolio</b>: equity, exposure and closed-trade results.</li><li><b>Leaderboard</b>: accounts on this device, by equity.</li><li><b>Rules</b>: fees, margin and the liquidation formula.</li><li><b>Ledger</b>: every movement of your balance.</li><li><b>Agent</b>: Argus, three automatic rules.</li></ul>') +
-      art('Is this real money?', '<p>No. Prices, order book and funding are the live market’s, but balances are play money and no order is sent on-chain. Real settlement needs an audited contract.</p>') +
-      art('Where is my data?', '<p>In this browser, under your address. Clearing site data erases it, and another device starts from a fresh account.</p>') +
+      art('The other sections', '<ul><li><b>Markets</b>: all ten markets side by side.</li><li><b>Portfolio</b>: equity, exposure and closed-trade results.</li><li><b>Leaderboard</b>: demo accounts on this device, by equity.</li><li><b>Rules</b>: fees, margin and the liquidation formula.</li><li><b>Ledger</b>: every movement of your balance.</li><li><b>Agent</b>: Argus, three automatic rules for demo accounts.</li></ul>') +
+      art('Is this real money?', '<p>With a wallet, yes: orders are executed on Hyperliquid with your own USDC, and losses are real.</p><p>With a demo account, no: balances are play money and nothing is sent to the exchange.</p>') +
+      art('Where is my data?', '<p>Live positions and history are on Hyperliquid and follow your wallet to any device. Demo accounts and the trading key are stored in this browser.</p>') +
       '</div></div>';
   }
 

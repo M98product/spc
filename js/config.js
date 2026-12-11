@@ -3,9 +3,16 @@ window.ICARUS_CONFIG = {
   NAME: 'Owlysium',
   CA: '',                 // token contract address shown in the header and footer; leave empty until it exists
   REPO: 'https://github.com/M98product/spc',
-  FEE_OPEN_BPS: 100,      // 1% of notional, charged once when the position opens
-  FEE_CLOSE_BPS: 0,       // closing is free (set 100 to charge 1% on exit too)
-  START_BALANCE: 10000,   // test USDC credited on first connection
+  // Live trading goes through Hyperliquid. BUILDER is the 0x address that receives Owlysium's fee; it must hold at least
+  // 100 USDC in its Hyperliquid perps account. Leave it empty and orders are sent with no Owlysium fee.
+  BUILDER: '',
+  OWL_FEE_BPS: 10,        // Owlysium's fee on opening orders: 0.1% of position size, the most Hyperliquid allows on perps
+  EXCH_FEE_BPS: 4.5,      // Hyperliquid's own taker fee at the base tier, used for demo accounts and estimates
+  SLIPPAGE: 0.01,         // a market order is sent as an immediate-or-cancel limit this far through the book
+  HL_APP: 'https://app.hyperliquid.xyz/trade',
+  FEE_OPEN_BPS: 14.5,     // demo accounts: Owlysium fee + exchange fee on open
+  FEE_CLOSE_BPS: 4.5,     // demo accounts: exchange fee on close
+  START_BALANCE: 10000,   // play USDC credited to a new demo account
   FAUCET_AMOUNT: 10000,
   STALE_MS: 20000,        // past this, the price counts as stale and trading pauses
   HL_REST: 'https://api.hyperliquid.xyz/info',

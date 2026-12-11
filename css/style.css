@@ -130,6 +130,8 @@ input,select{font:inherit;color:inherit}
 /* ————— terminal ————— */
 .testnote{display:flex;gap:10px;align-items:baseline;justify-content:center;padding:7px 22px;font-size:13px;background:var(--cloud);color:var(--ink);border-bottom:1px solid var(--rule)}
 .testnote b{font-weight:600;color:var(--sun-2)}
+.testnote.live{background:rgba(98,195,154,.12);border-color:rgba(98,195,154,.4)}.testnote.live b{color:var(--long)}
+a.act{text-decoration:none;display:inline-block}
 .mkt{display:flex;align-items:center;gap:30px;padding:12px 22px;border-bottom:1px solid var(--rule);position:relative}
 .pick{display:flex;align-items:center;gap:10px;font:300 34px/1 var(--display);padding:4px 6px 4px 0}
 .pick small{font:500 13px/1 var(--sans);color:var(--dim);border:1px solid var(--rule);border-radius:999px;padding:4px 8px}

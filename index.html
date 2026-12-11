@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owlysium — Perpetuals for people with a conviction</title>
-<meta name="description" content="Go long or short on crypto perpetuals. A 1% fee when you open, nothing after. Connect your wallet and trade on live market prices.">
+<meta name="description" content="Go long or short on crypto perpetuals, live on Hyperliquid. Owlysium takes 0.1% when you open and nothing when you close.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -28,7 +28,7 @@
 <section class="hero" id="hero">
   <div class="wrap in">
     <h1><span><b>Fly as high</b></span><span><b>as your conviction.</b></span></h1>
-    <p class="lead">Owlysium is a perpetuals terminal. Take a long or a short with leverage, pay 1% when you open, and nothing after that: no exit fee, no subscription.</p>
+    <p class="lead">Owlysium is a perpetuals terminal on Hyperliquid. Take a long or a short with leverage, from your own wallet. We take 0.1% when you open and nothing when you close.</p>
     <div class="cta">
       <a class="pill" href="trade.html">Open the terminal</a>
       <a class="pill ghost" href="#fees">Work out my fees</a>
@@ -70,8 +70,8 @@
 
 <section class="sec" id="fees">
   <div class="wrap">
-    <h2 data-rv><span class="cap">O</span>ne percent, <em>once.</em></h2>
-    <p class="intro" data-rv style="--i:1">The fee is charged on the full size of the position: your stake multiplied by your leverage. The higher the leverage, the more it weighs on your stake, so move the sliders and see it before you trade.</p>
+    <h2 data-rv><span class="cap">A</span> tenth of a percent, <em>once.</em></h2>
+    <p class="intro" data-rv style="--i:1">Owlysium takes 0.1% of the position size when you open, and nothing when you close. Hyperliquid, where the order is executed, charges its own fee on every fill. Both are counted below, on the full size: your stake multiplied by your leverage.</p>
     <div data-rv style="--i:2"><div class="feecalc tilt">
       <div>
         <div class="fld"><div class="lab"><span>Stake</span><b id="cM">500 USDC</b></div><input type="range" id="cMr" min="10" max="5000" step="10" value="500" aria-label="Stake"></div>
@@ -79,13 +79,15 @@
         <div class="fld" style="margin-bottom:0"><div class="lab"><span>The market moves your way by</span><b id="cP">4%</b></div><input type="range" id="cPr" min="-10" max="20" step=".5" value="4" aria-label="Market move"></div>
       </div>
       <div>
-        <h3>Opening fee</h3>
+        <h3>All fees, open and close</h3>
         <div class="big" id="cFee">25.00</div>
         <dl>
           <div><dt>Position size</dt><dd id="cN">—</dd></div>
-          <div><dt>Fee as a share of your stake</dt><dd id="cR">—</dd></div>
-          <div><dt>Move needed to earn the fee back</dt><dd>1.00%</dd></div>
-          <div><dt>Net result after the fee</dt><dd id="cNet">—</dd></div>
+          <div><dt>Owlysium, 0.1% on open</dt><dd id="cO">—</dd></div>
+          <div><dt>Hyperliquid, both fills</dt><dd id="cX">—</dd></div>
+          <div><dt>Fees as a share of your stake</dt><dd id="cR">—</dd></div>
+          <div><dt>Move needed to earn the fees back</dt><dd id="cB">—</dd></div>
+          <div><dt>Net result after fees</dt><dd id="cNet">—</dd></div>
         </dl>
         <p class="say" id="cSay"></p>
       </div>
@@ -99,9 +101,9 @@
     <div>
       <h2 data-rv><span class="cap">T</span>hree moves, from wallet <em>to position.</em></h2>
       <ol class="steps">
-        <li data-rv style="--i:0"><h3>Connect your wallet</h3><p>MetaMask, Rabby, Phantom or any browser wallet. A free signature proves the address is yours, and it becomes your account.</p></li>
+        <li data-rv style="--i:0"><h3>Connect your wallet</h3><p>MetaMask, Rabby or any EVM browser wallet holding USDC on Hyperliquid. A free signature proves the address is yours.</p></li>
         <li data-rv style="--i:1"><h3>Pick a market and a side</h3><p>BTC, ETH, SOL and seven more. Long if you think the price rises, short if it falls, with the leverage you choose.</p></li>
-        <li data-rv style="--i:2"><h3>Open it, then let it run</h3><p>TradingView chart, live order book, take-profit and stop-loss. Every fill, fee and liquidation is written to your history.</p></li>
+        <li data-rv style="--i:2"><h3>Open it, then let it run</h3><p>TradingView chart, live order book, take-profit and stop-loss. Every fill and fee is read back from the exchange into your history.</p></li>
       </ol>
     </div>
   </div>
@@ -117,8 +119,8 @@
   <div class="wrap muse rev">
     <div>
       <h2 data-rv><span class="cap">K</span>now the fall <em>before you fly.</em></h2>
-      <p class="intro" data-rv style="--i:1">Icarus had the wings and ignored the warning. Leverage brings the liquidation price closer and makes the 1% fee heavier on your stake. These are the numbers on BTC.</p>
-      <div class="scroll" data-rv style="--i:2"><table class="risk" id="riskT"><thead><tr><th>Leverage</th><th>Move against you that liquidates</th><th>Opening fee, share of stake</th></tr></thead><tbody></tbody></table></div>
+      <p class="intro" data-rv style="--i:1">Icarus had the wings and ignored the warning. Leverage brings the liquidation price closer and makes fees heavier on your stake. These are the numbers on BTC.</p>
+      <div class="scroll" data-rv style="--i:2"><table class="risk" id="riskT"><thead><tr><th>Leverage</th><th>Move against you that liquidates</th><th>Fees to open, share of stake</th></tr></thead><tbody></tbody></table></div>
       <p class="fine" data-rv style="--i:3">Set a stop-loss before the liquidation price and the engine closes the position for you first.</p>
     </div>
     <figure class="pic" data-px data-rv><img src="art/storm.webp" alt="Painting of travellers caught by a storm on a rocky coast" width="640" height="600" loading="lazy"><figcaption>The sea does not bargain.</figcaption></figure>
@@ -128,12 +130,12 @@
 <section class="truth" id="truth" data-px>
   <img class="skyimg" src="art/sky.webp" alt="" width="1500" height="604" loading="lazy">
   <div class="wrap">
-    <h2 data-rv>What is real today, and what is <em>not yet.</em></h2>
+    <h2 data-rv>Where your money is, and what <em>Owlysium holds.</em></h2>
     <div class="cols">
-      <div data-rv style="--i:1"><h3>Real</h3><p>Prices, the order book, funding and open interest come from the live market. The engine applies the rules of a real exchange: isolated margin, liquidation, limit orders, fees.</p></div>
-      <div data-rv style="--i:2"><h3>Not yet</h3><p>The money. Each account receives 10,000 test USDC and no order is sent on-chain. Going live needs an audited settlement contract; the interface is ready to plug into one.</p></div>
+      <div data-rv style="--i:1"><h3>Your funds stay yours</h3><p>Orders are executed on Hyperliquid, from your own account there. Owlysium never holds your USDC: it signs orders with a trading key that can place and cancel orders but can never withdraw.</p></div>
+      <div data-rv style="--i:2"><h3>Practise first</h3><p>A demo account gives you 10,000 play USDC on the same live prices, with nothing sent to the exchange. Switch to a wallet when you are ready to trade for real.</p></div>
     </div>
-    <a class="pill sun" href="trade.html">Try it with 10,000 test USDC</a>
+    <a class="pill sun" href="trade.html">Open the terminal</a>
   </div>
 </section>
 </main>
@@ -143,7 +145,7 @@
   <div class="ftw">
     <div class="ftb">
       <a class="brand" href="index.html"><img src="brand/owlysium-logo-128.png" alt="" width="34" height="34">Owlysium</a>
-      <p>A perpetuals terminal for people with a conviction. One percent when you open, nothing after.</p>
+      <p>A perpetuals terminal for people with a conviction. Live on Hyperliquid. A tenth of a percent when you open, nothing from us after.</p>
       <button class="ca wide" data-ca data-full type="button"><span>CA:</span><code>…</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M10.500 3.500v-1h-8v8h1" fill="none" stroke="currentColor" stroke-width="1.300"/></svg></button>
       <a class="xfollow" href="https://x.com/Owlysiumm" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.750 3h3.070l-6.700 7.660L22 21h-6.170l-4.830-6.320L5.470 21H2.400l7.170-8.190L2 3h6.330l4.370 5.770L17.750 3Zm-1.080 16.200h1.700L7.400 4.730H5.570l11.100 14.470Z"/></svg><span>Follow @Owlysiumm</span></a>
       <span class="feed down" id="ftStatus"><i></i><span>Connecting to the market feed…</span></span>
@@ -153,7 +155,7 @@
     <nav aria-label="Sources"><h3>Sources</h3><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts by TradingView</a><a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api" target="_blank" rel="noopener">Prices from the Hyperliquid API</a><a href="https://x.com/Owlysiumm" target="_blank" rel="noopener">Owlysium on X</a><a href="https://github.com/M98product/spc" target="_blank" rel="noopener">Source code on GitHub</a></nav>
   </div>
   <div class="ftl">
-    <span>© <span id="ftYear">2026</span> Owlysium. Test mode: balances are play money. Nothing here is investment advice; leveraged trading can lose your entire stake.</span>
+    <span>© <span id="ftYear">2026</span> Owlysium. Live orders are executed on Hyperliquid with your own funds; demo accounts use play money. Nothing here is investment advice, leveraged trading can lose your entire stake, and the service is not offered where it is prohibited.</span>
     <button type="button" id="ftTop">Back to top</button>
   </div>
 </footer>

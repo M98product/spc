@@ -24,6 +24,7 @@
         if (!wanted[u.name] || !ctxs[i]) return;
         var c = ctxs[i], o = slot(u.name);
         if (u.maxLeverage) o.maxLev = +u.maxLeverage;
+        o.idx = i; o.szDecimals = +u.szDecimals || 0;
         o.funding = +c.funding; o.oi = +c.openInterest; o.prev = +c.prevDayPx;
         o.vol = +c.dayNtlVlm; o.oracle = +c.oraclePx;
         var p = +(c.midPx || c.markPx);

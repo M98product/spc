@@ -1,5 +1,5 @@
 /* Owlysium — trading engine: isolated margin, fees, liquidation, TP/SL, limit orders, funding.
-   Prices come from Feed (the real market). Funds are test USDC, stored per address in this browser. */
+   Prices come from Feed (the real market). This is the demo engine: funds are play USDC, stored per address in this browser. Live accounts use live.js. */
 (function () {
   var C = window.ICARUS_CONFIG;
   var st = null, addr = null, listeners = [], notifiers = [];
@@ -320,7 +320,7 @@
     if (addr) {
       st = load(addr);
       var since = st ? st.seen : 0;
-      if (!st) { st = blank(); led('credit', '', C.START_BALANCE, 'Test funds credited to the new account'); note('ok', usd(C.START_BALANCE) + ' of test funds credited to this account.'); }
+      if (!st) { st = blank(); led('credit', '', C.START_BALANCE, 'Play funds credited to the new demo account'); note('ok', usd(C.START_BALANCE) + ' of play money credited to this demo account.'); }
       st.positions.forEach(function (p) { p.fts = Date.now(); });
       save();
       if (since) catchUp(since);
@@ -333,15 +333,15 @@
     var wait = 3600e3 - (Date.now() - (st.faucetAt || 0));
     if (wait > 0) return { error: 'Faucet already used. Try again in ' + Math.ceil(wait / 60000) + ' min.' };
     st.balance += C.FAUCET_AMOUNT; st.faucetAt = Date.now();
-    led('credit', '', C.FAUCET_AMOUNT, 'Test funds from the faucet');
-    note('ok', usd(C.FAUCET_AMOUNT) + ' of test funds added.');
+    led('credit', '', C.FAUCET_AMOUNT, 'Play funds from the faucet');
+    note('ok', usd(C.FAUCET_AMOUNT) + ' of play money added.');
     save(); emit();
     return { ok: true };
   }
   function reset() {
     if (!addr) return;
-    st = blank(); led('credit', '', C.START_BALANCE, 'Account reset: test funds credited'); save(); emit();
-    note('ok', 'Account reset: ' + usd(C.START_BALANCE) + ' of test funds.');
+    st = blank(); led('credit', '', C.START_BALANCE, 'Account reset: play funds credited'); save(); emit();
+    note('ok', 'Account reset: ' + usd(C.START_BALANCE) + ' of play money.');
   }
 
   function account() {
@@ -358,7 +358,7 @@
 
   window.addEventListener('beforeunload', save);
 
-  window.Engine = {
+  window.PaperEngine = {
     on: function (f) { listeners.push(f); }, onNote: function (f) { notifiers.push(f); },
     attach: attach, tick: tick, quote: quote, maxMargin: maxMargin, place: place, cancel: cancel, close: close,
     setStops: setStops, setAgent: setAgent, accounts: accounts, faucet: faucet, reset: reset, account: account, upnl: upnl, liqPrice: liqPrice,

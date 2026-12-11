@@ -203,6 +203,7 @@
     if (t === 'limit' && !num($('limitPx').value) && Feed.mark(coin)) $('limitPx').value = plain(Feed.mark(coin));
     renderTicket();
   }
+  var sending = false;
   function order() {
     var on = $('stopsOn').checked;
     return {
@@ -217,15 +218,16 @@
     $('qSize').textContent = q.size ? qty(q.size) + ' ' + coin + ' (' + usd(q.notional) + ' $)' : '—';
     $('qLiq').textContent = q.px && q.margin ? fpx(q.liq) : '—';
     $('qFee').textContent = q.margin ? usd(q.fee) + ' USDC' : '—';
-    $('qClose').textContent = Engine.CLOSE ? nf(Engine.CLOSE * 100, 0, 2) + '% on exit' : 'None';
+    $('qClose').textContent = Engine.CLOSE ? nf(Engine.CLOSE * 100, 0, 3) + '% exchange fee' : 'None';
     $('qCost').textContent = q.margin ? usd(q.cost) + ' USDC' : '—';
-    $('feePct').textContent = nf(Engine.OPEN * 100, 0, 2);
+    $('feePct').textContent = nf(Engine.OPEN * 100, 0, 3);
     var b = $('submit');
     if (!w.address) { b.className = 'go ink'; b.textContent = 'Connect wallet'; b.disabled = false; }
     else {
       b.className = 'go ' + side;
       b.textContent = (type === 'limit' ? 'Place limit ' : 'Open ') + side + ' ' + coin;
-      b.disabled = !Feed.fresh(coin);
+      b.disabled = !Feed.fresh(coin) || sending;
+      if (sending) b.textContent = 'Sending to Hyperliquid…';
     }
   }
   document.querySelector('.sides').onclick = function (e) { var b = e.target.closest('button'); if (b) setSide(b.dataset.side); };
@@ -244,14 +246,20 @@
   ['margin', 'limitPx', 'tp', 'sl'].forEach(function (id) { $(id).oninput = function () { $('err').textContent = ''; renderTicket(); }; });
   $('submit').onclick = function () {
     if (!Wallet.state().address) return openWallet();
+    if (sending) return;
     var r = Engine.place(order());
-    $('err').textContent = r.error || '';
-    if (r.ok) { setTab(r.resting ? 'ord' : 'pos'); renderTicket(); }
+    if (r && r.then) { sending = true; $('err').textContent = ''; renderTicket(); }
+    Promise.resolve(r).then(function (r) {
+      sending = false;
+      $('err').textContent = (r && r.error) || '';
+      if (r && r.ok) setTab(r.resting ? 'ord' : 'pos');
+      renderTicket();
+    });
   };
 
   /* ——— positions, orders, history ——— */
   var REASON = { close: 'Closed', tp: 'Take-profit', sl: 'Stop-loss', liq: 'Liquidation', agent: 'Agent' };
-  function tagOf(p) { return p.coin + '<span class="tag ' + p.side + '">' + (p.side === 'long' ? 'Long' : 'Short') + ' ' + p.lev + 'x</span>'; }
+  function tagOf(p) { return p.coin + '<span class="tag ' + p.side + '">' + (p.side === 'long' ? 'Long' : 'Short') + (p.lev ? ' ' + p.lev + 'x' : '') + (p.cross ? ' cross' : '') + '</span>'; }
   function empty(t, s) { return '<div class="empty"><b>' + t + '</b>' + s + '</div>'; }
   function setTab(t) {
     tab = t; rowsSig = '';
@@ -310,7 +318,7 @@
   $('tabBody').onclick = function (e) {
     var b = e.target.closest('button[data-do]'); if (!b) return;
     var id = +b.closest('tr').dataset.id;
-    if (b.dataset.do === 'cancel') Engine.cancel(id);
+    if (b.dataset.do === 'cancel') { b.disabled = true; Promise.resolve(Engine.cancel(id)).then(function (r) { if (r && r.error) { toast('bad', r.error); b.disabled = false; } }); }
     if (b.dataset.do === 'close') openClose(id);
     if (b.dataset.do === 'stops') openStops(id);
   };
@@ -331,7 +339,7 @@
   };
   $('resetAcct').onclick = function () {
     if (!Engine.state()) return openWallet();
-    sheet('<h2>Reset account</h2><p>Every position, order and history entry on this test account will be erased, and the balance will go back to ' + usd(C.START_BALANCE) + ' USDC.</p>' +
+    sheet('<h2>Reset account</h2><p>Every position, order and history entry on this demo account will be erased, and the balance will go back to ' + usd(C.START_BALANCE) + ' USDC.</p>' +
       '<button class="go short" data-ok>Erase everything</button>', function (el, done) {
         el.querySelector('[data-ok]').onclick = function () { Engine.reset(); done(); };
       });
@@ -362,8 +370,8 @@
         var src = String(x.info.icon || '').trim();
         var ic = /^(data:image\/|https:\/\/)/i.test(src) ? '<img src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<i>w</i>\'">' : '<i>w</i>';
         return '<button data-w="' + esc(x.info.uuid) + '">' + ic + '<span>' + esc(x.info.name) + '<small>Detected in this browser</small></span></button>';
-      }).join('') + '<button data-w="demo"><i>O</i><span>Demo account<small>No wallet needed: a test address is created in this browser</small></span></button>';
-      el.querySelector('.fine').innerHTML = l.length ? 'Connecting asks for a free signature to prove the address is yours. No transaction, no gas.' :
+      }).join('') + '<button data-w="demo"><i>O</i><span>Demo account<small>Play money, no wallet needed: practise on real prices</small></span></button>';
+      el.querySelector('.fine').innerHTML = l.length ? 'A wallet trades live on Hyperliquid with the USDC in your account there. Connecting asks for one free signature to prove the address is yours.' :
         'No wallet detected. Install <a href="https://metamask.io/download/" target="_blank" rel="noopener">MetaMask</a> or <a href="https://rabby.io/" target="_blank" rel="noopener">Rabby</a>, then reload the page. Open it over http(s), not as a local file.';
     };
     var done = sheet('<h2>Connect a wallet</h2><p>Your address becomes your Owlysium account.</p><div class="wl"></div><p class="err" role="alert"></p><p class="fine"></p>', function (el, done) {
@@ -384,7 +392,7 @@
   function openAccount() {
     var w = Wallet.state();
     sheet('<h2>' + esc(w.name || 'Wallet') + '</h2><p class="num" style="word-break:break-all">' + esc(w.address) + '</p>' +
-      '<dl class="kv"><div><dt>Wallet network</dt><dd>' + esc(Wallet.chainName() || '—') + '</dd></div><div><dt>Owlysium account</dt><dd>Test USDC</dd></div></dl>' +
+      '<dl class="kv"><div><dt>Wallet network</dt><dd>' + esc(Wallet.chainName() || '—') + '</dd></div><div><dt>Mode</dt><dd>' + (w.demo ? 'Demo, play money' : 'Live on Hyperliquid') + '</dd></div></dl>' +
       '<button class="go ink" data-copy>Copy address</button><button class="go" data-out style="border:1px solid var(--ink)">Disconnect</button>', function (el, done) {
         el.querySelector('[data-copy]').onclick = function (e) {
           var b = e.currentTarget;
@@ -417,8 +425,11 @@
           el.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); draw();
         };
         el.querySelector('[data-ok]').onclick = function () {
-          var r = Engine.close(id, frac);
-          if (r.error) el.querySelector('.err').textContent = r.error; else { clearInterval(iv); done(); }
+          var b = this; b.disabled = true; el.querySelector('.err').textContent = '';
+          Promise.resolve(Engine.close(id, frac)).then(function (r) {
+            b.disabled = false;
+            if (r && r.error) el.querySelector('.err').textContent = r.error; else { clearInterval(iv); done(); }
+          });
         };
       });
   }
@@ -429,9 +440,33 @@
       '<div class="fld"><div class="lab"><span>Stop-loss</span></div><div class="inp"><input data-sl inputmode="decimal" autocomplete="off" value="' + (p.sl ? plain(p.sl) : '') + '"><span>USD</span></div></div>' +
       '<button class="go ink" data-ok>Save</button><p class="err" role="alert"></p>', function (el, done) {
         el.querySelector('[data-ok]').onclick = function () {
-          var r = Engine.setStops(id, num(el.querySelector('[data-tp]').value), num(el.querySelector('[data-sl]').value));
-          if (r.error) el.querySelector('.err').textContent = r.error; else done();
+          var b = this; b.disabled = true; el.querySelector('.err').textContent = '';
+          Promise.resolve(Engine.setStops(id, num(el.querySelector('[data-tp]').value), num(el.querySelector('[data-sl]').value))).then(function (r) {
+            b.disabled = false;
+            if (r && r.error) el.querySelector('.err').textContent = r.error; else done();
+          });
         };
+      });
+  }
+
+  /* ——— live or demo ——— */
+  function renderMode() {
+    var w = Wallet.state(), live = Engine.live();
+    $('modeNote').innerHTML = live ? '<b>Live.</b> Orders are sent to Hyperliquid and use the real USDC in your account there.' :
+      w.demo ? '<b>Demo account.</b> Prices are the real market’s; the USDC is play money and nothing is sent to the exchange.' :
+      'Connect a wallet to trade live on Hyperliquid, or open a demo account to practise with play money.';
+    document.querySelector('.testnote').classList.toggle('live', live);
+    $('aUnit').textContent = live ? 'USDC on Hyperliquid' : 'play USDC';
+    $('faucet').hidden = live; $('resetAcct').hidden = live; $('deposit').hidden = !live;
+  }
+  function liveNotice(a) {
+    if (document.querySelector('.veil') || document.querySelector('.tourcard')) return;
+    sheet('<h2>You are trading live</h2><p>This wallet trades on Hyperliquid with real USDC. Losses are real, and a liquidated position loses its whole stake.</p>' +
+      '<dl class="kv"><div><dt>Where your funds are</dt><dd>Your Hyperliquid account</dd></div><div><dt>Owlysium fee</dt><dd>' + (Engine.OWL ? nf(Engine.OWL * 100, 0, 2) + '% on opening orders' : 'None') +
+      '</dd></div><div><dt>Exchange fee</dt><dd>' + nf(Engine.TAKER * 100, 0, 3) + '% per fill</dd></div></dl>' +
+      '<p class="fine" style="margin-bottom:14px">Your first order asks your wallet to approve a trading key kept in this browser' + (Engine.OWL ? ', and Owlysium’s fee' : '') + '. The key can place orders but can never withdraw. To practise first, disconnect and open a demo account.</p>' +
+      '<button class="go ink" data-ok>I understand</button>', function (el, done) {
+        el.querySelector('[data-ok]').onclick = function () { ls('icarus:liveack:' + a, '1'); done(); };
       });
   }
 
@@ -443,8 +478,9 @@
     b.textContent = (w.demo ? 'Demo ' : '') + Wallet.short();
   }
   Wallet.on(function (w) {
-    Engine.attach(w.address);
-    renderWallet(); renderTicket();
+    Engine.attach(w.address, !w.demo);
+    renderWallet(); renderMode(); renderTicket();
+    if (w.address && !w.demo && !ls('icarus:liveack:' + w.address)) setTimeout(function () { liveNotice(w.address); }, 300);
     if (!w.address && openWallet.redraw) openWallet.redraw();
   });
 
@@ -470,7 +506,7 @@
     fmt: { fpx: fpx, usd: usd, sgn: sgn, nf: nf, qty: qty, big: big, when: when, dec: dec, num: num, esc: esc }
   };
   $('pickName').textContent = coin;
-  syncLev(); renderWallet(); renderFeed(); renderLive(); renderTicket(); sizeBook();
+  syncLev(); renderWallet(); renderMode(); renderFeed(); renderLive(); renderTicket(); sizeBook();
   Feed.start(); Feed.setBook(coin); loadChart();
   Wallet.restore();
   Feed.on(function once() { if (once.done) return; once.done = true; syncLev(); });

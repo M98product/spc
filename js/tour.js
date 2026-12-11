@@ -9,10 +9,10 @@
     { v: 'desk', el: '.chart', t: 'The chart', p: 'A full TradingView chart: change the timeframe, add indicators, draw your levels.' },
     { v: 'desk', el: '.book', t: 'The order book', p: 'Live bids and asks with running totals. Click a price to send it to the ticket as a limit price. The Trades tab shows the latest prints.' },
     { v: 'desk', el: '.sides', t: 'Choose a side', p: 'Long if you expect the price to rise, short if you expect it to fall.' },
-    { v: 'desk', el: '#margin', pad: 10, t: 'Set your stake', p: 'The amount of test USDC you put behind the trade. The quick buttons use a share of your balance.' },
+    { v: 'desk', el: '#margin', pad: 10, t: 'Set your stake', p: 'The amount of USDC you put behind the trade. The quick buttons use a share of your available balance.' },
     { v: 'desk', el: '.lev', t: 'Set your leverage', p: 'Leverage multiplies the size of the position, and brings the liquidation price closer.' },
-    { v: 'desk', el: '.sum', t: 'Read before you sign', p: 'Entry price, size, liquidation price and the 1% opening fee, all shown before you confirm.' },
-    { v: 'desk', el: '#submit', t: 'Open the position', p: 'One press. Without a wallet, this button connects one first, or opens a demo account.' },
+    { v: 'desk', el: '.sum', t: 'Read before you sign', p: 'Entry price, size, estimated liquidation price and the fees, all shown before you confirm.' },
+    { v: 'desk', el: '#submit', t: 'Open the position', p: 'One press. With a wallet the order goes live to Hyperliquid; with a demo account nothing leaves this browser.' },
     { v: 'desk', el: '.tabs', t: 'Manage what you hold', p: 'Open positions, pending limit orders and your history. Set a take-profit or stop-loss, or close part of a position.' },
     { v: 'desk', el: '.side', t: 'Your account', p: 'Equity, balance and fees paid, plus a checklist that ticks itself as you go. That is the tour.' }
   ];
